@@ -59,7 +59,6 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 
-/* ambient pink light behind the frosted glass */
 body::before{
   content:"";
   position:fixed;
@@ -205,7 +204,7 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:8px;
+  gap:9px;
   width:100%;
   padding:16px 20px;
   border:0;
@@ -217,11 +216,11 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   font-size:15px;
   font-weight:600;
   cursor:pointer;
-  transition:transform .16s ease,box-shadow .28s ease,background .25s ease,color .25s ease;
+  transition:transform .16s ease,box-shadow .28s ease,background .25s ease,color .25s ease,opacity .2s ease;
   box-shadow:0 14px 34px rgba(203,72,183,.32);
 }
 .btn:active{transform:scale(.97);}
-.btn:disabled{opacity:.55;cursor:default;transform:none;}
+.btn:disabled{opacity:.6;cursor:progress;transform:none;}
 .btn.ghost{
   background:rgba(203,72,183,.13);
   color:var(--pink);
@@ -231,6 +230,17 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 .btn.ghost:active{background:rgba(203,72,183,.22);}
 .btn.small{width:auto;padding:12px 20px;font-size:13.5px;}
 .btn.confirm{background:var(--ink);color:var(--pink);box-shadow:0 14px 34px rgba(28,29,33,.7);}
+
+/* loading spinner — sits inside .btn */
+.spinner{
+  width:14px;height:14px;
+  flex:0 0 auto;
+  border-radius:50%;
+  border:2px solid rgba(28,29,33,.28);
+  border-top-color:var(--ink);
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 .row{display:flex;gap:10px;margin-top:16px;}
 .row .btn{flex:1;}
@@ -244,6 +254,7 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   text-align:center;
   line-height:1.4;
 }
+.msg.warn{color:var(--pink-95);}
 
 /* ---------- app shell ---------- */
 #mainScreen{padding:18px 16px 130px;max-width:720px;margin:0 auto;}
@@ -599,7 +610,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 @keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes toastOut{to{opacity:0;transform:translateY(12px) scale(.96)}}
 
-/* scrollbar */
 ::-webkit-scrollbar{width:0;height:0;}
 
 @media (max-width:400px){
@@ -626,7 +636,7 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
         <button class="seg-btn" data-mode="register" type="button">Create</button>
       </div>
 
-      <form id="authForm" novalidate>
+      <form id="authForm" novalidate autocomplete="on">
         <input id="authUser" class="field" type="text" placeholder="Username"
                autocomplete="username" autocapitalize="none" spellcheck="false" />
         <input id="authPass" class="field" type="password" placeholder="Password"
@@ -636,7 +646,7 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
         <div class="row">
           <button id="authSubmit" class="btn" type="submit">Sign in</button>
         </div>
-        <p id="authMsg" class="msg"></p>
+        <p id="authMsg" class="msg" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
@@ -748,7 +758,7 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
     <div class="row">
       <button class="btn confirm" id="logoutBtn" type="button">Log out</button>
     </div>
-    <p class="msg" id="profMsg"></p>
+    <p class="msg" id="profMsg" role="status" aria-live="polite"></p>
   </div>
 </div>
 
@@ -784,12 +794,28 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
      Profile avatar dataURL
         -> Amplify.Storage.uploadData (key: avatars/{userId}.jpg)
    Everything below runs 100% offline until you wire those in.
+
+   FIXES IN THIS REVISION
+     1. Screens only switch AFTER storage is proven readable. Registration
+        and session are rolled back if that fails.
+     2. crypto.subtle guarded in BOTH register and login, and checked before
+        any other validation.
+     3. Dead session token removed.
+     4. Session expiry is now 30 days of INACTIVITY (lastSeen), not 30 days
+        from login.
+     5. enterApp failures no longer surface as "wrong password".
+     6. Passwords are never trimmed, but leading/trailing spaces are rejected
+        at registration so they can't silently break login.
+     7. Real loading state on submit (spinner + label), single-flight guard.
+     8. Cross-tab logout sync via the storage event.
+     9. findUserByName is O(1) via a username index.
+    10. Confirm-password field is cleared when switching modes.
    ========================================================================== */
 
 const APP = {
   name: 'Murmur',
   MAX_MS: 3 * 60 * 1000,      // hard 3 minute cap
-  SESSION_DAYS: 30,
+  SESSION_DAYS: 30,           // days of inactivity
   PBKDF2_ITER: 150000,
 };
 
@@ -839,8 +865,9 @@ function toLocalInput(ts) {
 }
 
 /* ---------------------------------------------------------------- crypto */
-const SUBTLE_OK = !!(window.crypto && window.crypto.subtle);
+const SUBTLE_OK = !!(window.crypto && window.crypto.subtle && window.crypto.getRandomValues);
 const ENC = new TextEncoder();
+const SECURE_MSG = 'Secure context required — open this app over https:// or localhost.';
 
 async function deriveHash(password, saltB64, iterations) {
   const key = await crypto.subtle.importKey('raw', ENC.encode(password),
@@ -861,28 +888,40 @@ const LS = {
 };
 
 let USERS = loadJSON(LS.users, {});   // id -> user record
+let USER_INDEX = {};                  // unameLower -> user record  (O(1) lookup)
 
-function saveUsers() { saveJSON(LS.users, USERS); }
-
-function findUserByName(name) {
-  const lower = String(name || '').trim().toLowerCase();
-  return Object.values(USERS).find(u => u.unameLower === lower) || null;
+function reindex() {
+  USER_INDEX = {};
+  Object.values(USERS).forEach(u => {
+    if (u && u.unameLower) USER_INDEX[u.unameLower] = u;
+  });
 }
+function saveUsers() {
+  reindex();
+  saveJSON(LS.users, USERS);
+}
+function findUserByName(name) {
+  return USER_INDEX[String(name || '').trim().toLowerCase()] || null;
+}
+reindex();
 
 /* ---------------------------------------------------------------- auth */
 const Auth = {
   async register(username, password, confirm) {
+    // crypto check first — it is the only unrecoverable failure
+    if (!SUBTLE_OK) throw new Error(SECURE_MSG);
+
     const name = String(username || '').trim();
     if (!/^[a-zA-Z0-9_]{3,20}$/.test(name))
       throw new Error('Username: 3–20 letters, numbers or underscore');
     if (!password || password.length < 8)
       throw new Error('Password must be at least 8 characters');
+    if (password !== password.trim())
+      throw new Error('Password cannot start or end with a space');
     if (password !== confirm)
       throw new Error('Passwords do not match');
     if (findUserByName(name))
       throw new Error('That username is already taken');
-    if (!SUBTLE_OK)
-      throw new Error('Secure context required — serve over https or localhost');
 
     const salt = randomSaltB64();
     const hash = await deriveHash(password, salt, APP.PBKDF2_ITER);
@@ -897,27 +936,31 @@ const Auth = {
     };
     USERS[user.id] = user;
     saveUsers();
-    Session.start(user.id);
+    // NOTE: session is started by the caller only after storage is verified.
     return user;
   },
 
   async login(username, password) {
+    if (!SUBTLE_OK) throw new Error(SECURE_MSG);
+
     const user = findUserByName(username);
     // Always derive, even on unknown user — keeps timing uniform.
     const salt = user ? user.salt : randomSaltB64();
     const iter = user ? user.iter : APP.PBKDF2_ITER;
-    const hash = await deriveHash(String(password || ''), salt, iter);
+    const hash = await deriveHash(String(password ?? ''), salt, iter);
     if (!user || hash !== user.hash) throw new Error('Wrong username or password');
-    Session.start(user.id);
     return user;
   },
 
   async changePassword(userId, currentPw, newPw, confirmPw) {
+    if (!SUBTLE_OK) throw new Error(SECURE_MSG);
+
     const u = USERS[userId];
     if (!u) throw new Error('Account not found');
     if (!newPw || newPw.length < 8) throw new Error('New password must be at least 8 characters');
+    if (newPw !== newPw.trim()) throw new Error('Password cannot start or end with a space');
     if (newPw !== confirmPw) throw new Error('New passwords do not match');
-    const current = await deriveHash(String(currentPw || ''), u.salt, u.iter);
+    const current = await deriveHash(String(currentPw ?? ''), u.salt, u.iter);
     if (current !== u.hash) throw new Error('Current password is incorrect');
     const salt = randomSaltB64();
     u.salt = salt;
@@ -951,23 +994,30 @@ const Auth = {
     saveUsers();
     return u;
   },
+
+  /* used only to roll back a registration that failed post-creation */
+  removeUser(userId) {
+    if (!USERS[userId]) return;
+    delete USERS[userId];
+    saveUsers();
+  },
 };
 
 /* ---------------------------------------------------------------- session */
 const Session = {
   start(userId) {
-    saveJSON(LS.session, {
-      userId,
-      token: bufToB64(crypto.getRandomValues(new Uint8Array(24))),
-      issuedAt: now(),
-      lastSeen: now(),
-    });
+    saveJSON(LS.session, { userId, issuedAt: now(), lastSeen: now() });
   },
   get() {
     const s = loadJSON(LS.session, null);
     if (!s || !s.userId) return null;
-    const ageDays = (now() - s.issuedAt) / 86400000;
-    if (ageDays > APP.SESSION_DAYS || !USERS[s.userId]) { this.end(); return null; }
+    if (!USERS[s.userId]) { this.end(); return null; }
+
+    // expiry is measured from last activity, not from sign-in
+    const lastTouch = s.lastSeen || s.issuedAt || 0;
+    const idleDays = (now() - lastTouch) / 86400000;
+    if (idleDays > APP.SESSION_DAYS) { this.end(); return null; }
+
     s.lastSeen = now();
     saveJSON(LS.session, s);
     return s;
@@ -980,7 +1030,10 @@ let DB = null;
 
 function openDB() {
   return new Promise((res, rej) => {
-    const req = indexedDB.open('murmur', 1);
+    let req;
+    try { req = indexedDB.open('murmur', 1); }
+    catch (e) { rej(e); return; }
+
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains('notes')) {
@@ -989,20 +1042,24 @@ function openDB() {
       }
     };
     req.onsuccess = () => { DB = req.result; res(DB); };
-    req.onerror = () => rej(req.error);
+    req.onerror = () => rej(req.error || new Error('IndexedDB unavailable'));
+    req.onblocked = () => rej(new Error('IndexedDB blocked'));
   });
 }
 const store = (mode = 'readonly') => DB.transaction('notes', mode).objectStore('notes');
 
 const dbPut = note => new Promise((res, rej) => {
+  if (!DB) { rej(new Error('Storage not open')); return; }
   const r = store('readwrite').put(note);
   r.onsuccess = () => res(); r.onerror = () => rej(r.error);
 });
 const dbDel = id => new Promise((res, rej) => {
+  if (!DB) { rej(new Error('Storage not open')); return; }
   const r = store('readwrite').delete(id);
   r.onsuccess = () => res(); r.onerror = () => rej(r.error);
 });
 const dbAllByOwner = owner => new Promise((res, rej) => {
+  if (!DB) { rej(new Error('Storage not open')); return; }
   const r = store().index('owner').getAll(owner);
   r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error);
 });
@@ -1028,6 +1085,7 @@ let playingAudio = null;
 let playingURL = null;
 let reminderTimer = null;
 let activeReminder = null;
+let authBusy = false;      // single-flight guard for the auth form
 
 /* ---------------------------------------------------------------- toast */
 function toast(message, actionLabel, actionFn, ms = 3200) {
@@ -1060,54 +1118,117 @@ let authMode = 'login';
 function setAuthMode(mode) {
   authMode = mode;
   $$('.seg-btn[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-  $('#authPass2').hidden = (mode === 'login');
+
+  const confirmField = $('#authPass2');
+  confirmField.hidden = (mode === 'login');
+  confirmField.value = '';               // FIX: no stale confirm text
+
   $('#authSubmit').textContent = (mode === 'login') ? 'Sign in' : 'Create account';
   $('#authPass').autocomplete = (mode === 'login') ? 'current-password' : 'new-password';
-  $('#authMsg').textContent = '';
-  $('#authUser').focus({ preventScroll: true });
+  setAuthMsg('');
+}
+
+function setAuthMsg(text, warn) {
+  const el = $('#authMsg');
+  el.textContent = text || '';
+  el.classList.toggle('warn', !!warn);
+}
+
+function setAuthBusy(busy, label) {
+  const btn = $('#authSubmit');
+  authBusy = busy;
+  btn.disabled = busy;
+  btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+  if (busy) {
+    btn.innerHTML = '<span class="spinner"></span>' +
+      '<span>' + (label || 'Please wait…') + '</span>';
+  } else {
+    btn.textContent = (authMode === 'login') ? 'Sign in' : 'Create account';
+  }
 }
 
 $$('.seg-btn[data-mode]').forEach(btn => {
-  btn.addEventListener('click', () => setAuthMode(btn.dataset.mode));
+  btn.addEventListener('click', () => {
+    if (authBusy) return;
+    setAuthMode(btn.dataset.mode);
+  });
 });
 
 $('#authForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const submit = $('#authSubmit');
-  const msg = $('#authMsg');
+  if (authBusy) return;
+
   const user = $('#authUser').value;
   const pass = $('#authPass').value;
   const conf = $('#authPass2').value;
+  const registering = (authMode === 'register');
 
-  msg.textContent = '';
-  submit.disabled = true;
-  const original = submit.textContent;
-  submit.textContent = 'Please wait…';
+  setAuthMsg('');
+  setAuthBusy(true, registering ? 'Creating account…' : 'Signing in…');
+
+  /* ---- step 1: credentials ---- */
+  let account;
+  try {
+    account = registering
+      ? await Auth.register(user, pass, conf)
+      : await Auth.login(user, pass);
+  } catch (err) {
+    setAuthBusy(false);
+    setAuthMsg(err && err.message ? err.message : 'Something went wrong', true);
+    return;
+  }
+
+  /* ---- step 2: prove storage works BEFORE switching screens ---- */
+  let loadedNotes;
+  try {
+    if (!DB) await openDB();
+    loadedNotes = await dbAllByOwner(account.id);
+  } catch (err) {
+    console.error('Storage failed after auth:', err);
+    // roll everything back so the user is not left half-registered
+    Session.end();
+    if (registering) Auth.removeUser(account.id);
+    current = null;
+    setAuthBusy(false);
+    setAuthMsg('Could not open local storage. Turn off private browsing or free up space, then try again.', true);
+    return;
+  }
+
+  /* ---- step 3: commit ---- */
+  current = account;
+  Session.start(account.id);
+
+  $('#authPass').value = '';
+  $('#authPass2').value = '';
+  $('#authUser').value = '';
+  setAuthBusy(false);
+  setAuthMsg('');
 
   try {
-    const account = (authMode === 'login')
-      ? await Auth.login(user, pass)
-      : await Auth.register(user, pass, conf);
-
-    current = account;
-    $('#authPass').value = '';
-    $('#authPass2').value = '';
-    $('#authUser').value = '';
-    await enterApp();
+    await enterApp(loadedNotes);
   } catch (err) {
-    msg.textContent = err && err.message ? err.message : 'Something went wrong';
-  } finally {
-    submit.disabled = false;
-    submit.textContent = original;
+    // only the *view* failed here; the account and session are valid
+    console.error('enterApp failed:', err);
+    current = null;
+    Session.end();
+    showAuthScreen();
+    setAuthMsg('Could not load your notes. Please try again.', true);
   }
 });
 
+function showAuthScreen() {
+  $('#mainScreen').classList.remove('active');
+  $('#authScreen').classList.add('active');
+}
+
 /* ---------------------------------------------------------------- app enter / exit */
-async function enterApp() {
+async function enterApp(loadedNotes) {
+  // notes were already fetched by the caller — screens switch only now
+  notes = Array.isArray(loadedNotes) ? loadedNotes : await dbAllByOwner(current.id);
+
   $('#authScreen').classList.remove('active');
   $('#mainScreen').classList.add('active');
 
-  notes = await dbAllByOwner(current.id);
   renderHeader();
   renderNotes();
   updateNetStatus();
@@ -1127,8 +1248,10 @@ function exitApp() {
 
   $('#mainScreen').classList.remove('active');
   $('#authScreen').classList.add('active');
-  $('#authMsg').textContent = '';
   setAuthMode('login');
+  setAuthBusy(false);
+  setAuthMsg('');
+  resetLogoutButton();
 }
 
 /* ---------------------------------------------------------------- header */
@@ -1207,14 +1330,12 @@ function buildNoteCard(note) {
   li.className = 'note glass' + (note.done ? ' is-done' : '');
   li.dataset.id = note.id;
 
-  /* play / pause */
   const playBtn = document.createElement('button');
   playBtn.className = 'icon-btn play';
   playBtn.setAttribute('aria-label', playingId === note.id ? 'Pause' : 'Play');
   playBtn.innerHTML = playingId === note.id ? ICON.pause : ICON.play;
   playBtn.addEventListener('click', () => togglePlay(note));
 
-  /* body */
   const body = document.createElement('div');
   body.className = 'note-body';
 
@@ -1230,7 +1351,6 @@ function buildNoteCard(note) {
     : fmtDue(note.dueAt);
   body.appendChild(meta);
 
-  /* done toggle */
   const doneBtn = document.createElement('button');
   doneBtn.className = 'icon-btn tiny';
   doneBtn.setAttribute('aria-label', note.done ? 'Mark as not done' : 'Mark as done');
@@ -1238,7 +1358,6 @@ function buildNoteCard(note) {
   doneBtn.style.background = note.done ? 'rgba(203,72,183,.28)' : 'rgba(203,72,183,.10)';
   doneBtn.addEventListener('click', () => toggleDone(note));
 
-  /* delete */
   const delBtn = document.createElement('button');
   delBtn.className = 'icon-btn tiny';
   delBtn.setAttribute('aria-label', 'Delete note');
@@ -1380,7 +1499,6 @@ async function startRecording() {
     openNoteSheet();
   };
 
-  /* live speech-to-text — only while online */
   startLiveTranscription();
 
   recorder.start(500);
@@ -1426,13 +1544,12 @@ function startLiveTranscription() {
   } catch { /* ignore */ }
 }
 
-function stopRecording(silent) {
+function stopRecording() {
   if (!rec || !rec.mr) return;
   rec.wantSR = false;
   rec.stopping = true;
   try { rec.sr && rec.sr.abort(); } catch {}
   try { rec.mr.stop(); } catch {}
-  if (silent) { /* onstop will clean up */ }
 }
 
 function setRecordingUI(on) {
@@ -1616,6 +1733,7 @@ function showReminder(note) {
   activeReminder = note;
   $('#reminderText').textContent = note.text && note.text.trim() ? note.text.trim() : 'Voice note';
   $('#reminderTime').textContent = fmtDue(note.dueAt);
+  $('#reminderPlay').textContent = 'Play';
   $('#reminderOverlay').hidden = false;
 
   if ('Notification' in window && Notification.permission === 'granted') {
@@ -1677,6 +1795,7 @@ function openProfile() {
   $('#profNew').value = '';
   $('#profNew2').value = '';
   $('#profMsg').textContent = '';
+  $('#profMsg').classList.remove('warn');
   resetLogoutButton();
   renderHeader();
   $('#profileOverlay').hidden = false;
@@ -1690,7 +1809,6 @@ function closeProfile() {
 $('#avatarBtn').addEventListener('click', openProfile);
 $('#closeProfile').addEventListener('click', closeProfile);
 
-/* avatar upload — resized + compressed, stored as data URL */
 $('#avatarInput').addEventListener('change', async e => {
   const file = e.target.files && e.target.files[0];
   e.target.value = '';
@@ -1735,6 +1853,7 @@ $('#saveUsername').addEventListener('click', async () => {
   if (!current) return;
   const msg = $('#profMsg');
   msg.textContent = '';
+  msg.classList.remove('warn');
   try {
     const updated = await Auth.changeUsername(current.id, $('#profUsername').value);
     current = updated;
@@ -1743,6 +1862,7 @@ $('#saveUsername').addEventListener('click', async () => {
     toast('Username updated');
   } catch (err) {
     msg.textContent = err.message || 'Could not update username';
+    msg.classList.add('warn');
   }
 });
 
@@ -1750,6 +1870,7 @@ $('#savePassword').addEventListener('click', async () => {
   if (!current) return;
   const msg = $('#profMsg');
   msg.textContent = '';
+  msg.classList.remove('warn');
   const btn = $('#savePassword');
   btn.disabled = true;
   try {
@@ -1766,6 +1887,7 @@ $('#savePassword').addEventListener('click', async () => {
     toast('Password updated');
   } catch (err) {
     msg.textContent = err.message || 'Could not update password';
+    msg.classList.add('warn');
   } finally {
     btn.disabled = false;
   }
@@ -1779,8 +1901,9 @@ function resetLogoutButton() {
   logoutArmed = false;
   if (logoutTimer) { clearTimeout(logoutTimer); logoutTimer = null; }
   const btn = $('#logoutBtn');
+  if (!btn) return;
   btn.textContent = 'Log out';
-  btn.classList.remove('confirm');
+  btn.classList.add('confirm');
 }
 
 $('#logoutBtn').addEventListener('click', () => {
@@ -1803,12 +1926,19 @@ function closeAllOverlays() {
   $('#reminderOverlay').hidden = true;
 }
 
-/* click the dimmed backdrop to dismiss (note sheet asks nothing, profile is safe) */
 $('#profileOverlay').addEventListener('click', e => {
   if (e.target === $('#profileOverlay')) closeProfile();
 });
 $('#noteOverlay').addEventListener('click', e => {
   if (e.target === $('#noteOverlay')) closeNoteSheet(true);
+});
+
+/* ---------------------------------------------------------------- cross-tab session sync */
+window.addEventListener('storage', e => {
+  if (e.key !== LS.session) return;
+  if (!current) return;
+  const s = loadJSON(LS.session, null);
+  if (!s || s.userId !== current.id) exitApp();
 });
 
 /* ---------------------------------------------------------------- lifecycle */
@@ -1826,22 +1956,41 @@ window.addEventListener('beforeunload', () => {
 /* ---------------------------------------------------------------- boot */
 (async function boot() {
   if (!SUBTLE_OK) {
-    console.warn('SubtleCrypto unavailable — serve over https or localhost.');
+    console.warn(SECURE_MSG);
+    setAuthMode('login');
+    setAuthMsg(SECURE_MSG, true);
+    $('#authSubmit').disabled = true;
+    return;
   }
+
   try {
     await openDB();
   } catch (err) {
-    console.error(err);
-    toast('Storage unavailable in this browser');
+    console.error('IndexedDB unavailable:', err);
+    // Do NOT block sign-in display — but warn clearly.
+    setTimeout(() => setAuthMsg('Local storage is blocked here. Notes cannot be saved until it is available.', true), 0);
   }
 
   const session = Session.get();
   if (session && USERS[session.userId]) {
     current = USERS[session.userId];
-    await enterApp();
-  } else {
-    setAuthMode('login');
+    try {
+      const loaded = await dbAllByOwner(current.id);
+      await enterApp(loaded);
+      return;
+    } catch (err) {
+      console.error('Session restore failed:', err);
+      current = null;
+      Session.end();
+      showAuthScreen();
+      setAuthMode('login');
+      setAuthMsg('Could not restore your session. Please sign in again.', true);
+      return;
+    }
   }
+
+  showAuthScreen();
+  setAuthMode('login');
 })();
 </script>
 </body>
