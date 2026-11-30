@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#1C1D21" />
+<meta name="theme-color" content="#020887" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>Murmur</title>
@@ -12,27 +12,37 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
-   MURMUR — tokens
-   Only two colours exist in this app:
-   #CB48B7  (pink)   #1C1D21 (ink)
-   Everything else is an alpha of those two.
+   MURMUR — palette
+   Only three colours exist in this app:
+     #EEE82C  (yellow)     primary accent / action
+     #ECE5F0  (lavender)   readable text on blue
+     #020887  (blue)       base surface
+   Everything else is an alpha of those three.
    ============================================================ */
 :root{
-  --pink:#CB48B7;
-  --ink:#1C1D21;
+  --yellow:#EEE82C;
+  --lavender:#ECE5F0;
+  --blue:#020887;
 
-  --pink-95:rgba(203,72,183,.95);
-  --pink-70:rgba(203,72,183,.70);
-  --pink-55:rgba(203,72,183,.55);
-  --pink-40:rgba(203,72,183,.40);
-  --pink-25:rgba(203,72,183,.25);
-  --pink-15:rgba(203,72,183,.15);
-  --pink-08:rgba(203,72,183,.08);
-  --pink-05:rgba(203,72,183,.05);
+  --yellow-95:rgba(238,232,44,.95);
+  --yellow-70:rgba(238,232,44,.70);
+  --yellow-55:rgba(238,232,44,.55);
+  --yellow-40:rgba(238,232,44,.40);
+  --yellow-25:rgba(238,232,44,.25);
+  --yellow-15:rgba(238,232,44,.15);
+  --yellow-08:rgba(238,232,44,.08);
+  --yellow-05:rgba(238,232,44,.05);
 
-  --ink-80:rgba(28,29,33,.80);
-  --ink-65:rgba(28,29,33,.65);
-  --ink-45:rgba(28,29,33,.45);
+  --lavender-90:rgba(236,229,240,.90);
+  --lavender-70:rgba(236,229,240,.70);
+  --lavender-55:rgba(236,229,240,.55);
+  --lavender-40:rgba(236,229,240,.40);
+  --lavender-25:rgba(236,229,240,.25);
+
+  --blue-90:rgba(2,8,135,.90);
+  --blue-70:rgba(2,8,135,.70);
+  --blue-55:rgba(2,8,135,.55);
+  --blue-40:rgba(2,8,135,.40);
 
   --r-xl:34px;
   --r-lg:26px;
@@ -50,8 +60,8 @@ html,body{height:100%;}
 body{
   margin:0;
   min-height:100dvh;
-  background:var(--ink);
-  color:var(--pink);
+  background:var(--blue);
+  color:var(--lavender);
   font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   font-weight:400;
   letter-spacing:.1px;
@@ -59,6 +69,7 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 
+/* ambient yellow + lavender glow */
 body::before{
   content:"";
   position:fixed;
@@ -66,9 +77,9 @@ body::before{
   z-index:0;
   pointer-events:none;
   background:
-    radial-gradient(38% 34% at 16% 6%,  rgba(203,72,183,.45), transparent 72%),
-    radial-gradient(32% 30% at 90% 0%,  rgba(203,72,183,.28), transparent 72%),
-    radial-gradient(46% 40% at 52% 112%,rgba(203,72,183,.24), transparent 72%);
+    radial-gradient(38% 34% at 16% 6%,  rgba(238,232,44,.36), transparent 72%),
+    radial-gradient(32% 30% at 90% 0%,  rgba(238,232,44,.22), transparent 72%),
+    radial-gradient(46% 40% at 52% 112%,rgba(236,229,240,.14), transparent 72%);
   filter:blur(46px);
 }
 
@@ -76,15 +87,15 @@ body::before{
 
 /* ---------- glass primitive ---------- */
 .glass{
-  background:rgba(203,72,183,.075);
+  background:rgba(238,232,44,.075);
   -webkit-backdrop-filter:blur(24px) saturate(170%);
   backdrop-filter:blur(24px) saturate(170%);
   border:0;
   outline:0;
   border-radius:var(--r-xl);
   box-shadow:
-    0 24px 60px rgba(28,29,33,.60),
-    0 0 60px rgba(203,72,183,.10);
+    0 24px 60px rgba(2,8,135,.60),
+    0 0 60px rgba(238,232,44,.10);
 }
 
 /* ---------- typography ---------- */
@@ -94,13 +105,12 @@ h1,h2,h3,p{margin:0;}
   font-weight:700;
   letter-spacing:-.03em;
   line-height:1;
-  color:var(--pink);
+  color:var(--yellow);
 }
-.brand em{font-style:normal;color:var(--pink-40);}
 .tagline{
   font-size:13px;
   font-weight:300;
-  color:var(--pink-55);
+  color:var(--lavender-55);
   margin-top:10px;
   letter-spacing:.2px;
 }
@@ -109,7 +119,7 @@ h1,h2,h3,p{margin:0;}
   font-weight:600;
   letter-spacing:.16em;
   text-transform:uppercase;
-  color:var(--pink-40);
+  color:var(--lavender-40);
   margin:22px 4px 10px;
 }
 
@@ -138,8 +148,8 @@ h1,h2,h3,p{margin:0;}
 .dot{
   display:inline-block;
   width:9px;height:9px;border-radius:50%;
-  background:var(--pink);
-  box-shadow:0 0 16px var(--pink);
+  background:var(--yellow);
+  box-shadow:0 0 16px var(--yellow);
   vertical-align:middle;
   margin-left:6px;
   transform:translateY(-8px);
@@ -151,7 +161,7 @@ h1,h2,h3,p{margin:0;}
   gap:6px;
   padding:6px;
   border-radius:var(--r-pill);
-  background:rgba(28,29,33,.55);
+  background:var(--blue-55);
   margin-bottom:20px;
 }
 .seg-btn{
@@ -161,7 +171,7 @@ h1,h2,h3,p{margin:0;}
   outline:0;
   border-radius:var(--r-pill);
   background:transparent;
-  color:var(--pink-55);
+  color:var(--lavender-55);
   font-family:inherit;
   font-size:13.5px;
   font-weight:500;
@@ -170,10 +180,10 @@ h1,h2,h3,p{margin:0;}
 }
 .seg-btn:active{transform:scale(.97);}
 .seg-btn.active{
-  background:var(--pink);
-  color:var(--ink);
+  background:var(--yellow);
+  color:var(--blue);
   font-weight:600;
-  box-shadow:0 10px 26px rgba(203,72,183,.35);
+  box-shadow:0 10px 26px rgba(238,232,44,.35);
 }
 
 /* fields */
@@ -184,8 +194,8 @@ h1,h2,h3,p{margin:0;}
   border:0;
   outline:0;
   border-radius:var(--r-md);
-  background:rgba(28,29,33,.62);
-  color:var(--pink);
+  background:rgba(2,8,135,.62);
+  color:var(--lavender);
   font-family:inherit;
   font-size:15px;
   font-weight:400;
@@ -194,8 +204,8 @@ h1,h2,h3,p{margin:0;}
   appearance:none;
 }
 .field + .field{margin-top:12px;}
-.field::placeholder{color:var(--pink-25);font-weight:300;}
-.field:focus{background:rgba(203,72,183,.14);}
+.field::placeholder{color:var(--lavender-25);font-weight:300;}
+.field:focus{background:var(--yellow-15);}
 
 textarea.field{resize:none;line-height:1.5;min-height:88px;}
 
@@ -210,34 +220,33 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   border:0;
   outline:0;
   border-radius:var(--r-pill);
-  background:var(--pink);
-  color:var(--ink);
+  background:var(--yellow);
+  color:var(--blue);
   font-family:inherit;
   font-size:15px;
   font-weight:600;
   cursor:pointer;
   transition:transform .16s ease,box-shadow .28s ease,background .25s ease,color .25s ease,opacity .2s ease;
-  box-shadow:0 14px 34px rgba(203,72,183,.32);
+  box-shadow:0 14px 34px rgba(238,232,44,.32);
 }
 .btn:active{transform:scale(.97);}
 .btn:disabled{opacity:.6;cursor:progress;transform:none;}
 .btn.ghost{
-  background:rgba(203,72,183,.13);
-  color:var(--pink);
+  background:var(--yellow-15);
+  color:var(--yellow);
   box-shadow:none;
   font-weight:500;
 }
-.btn.ghost:active{background:rgba(203,72,183,.22);}
+.btn.ghost:active{background:var(--yellow-25);}
 .btn.small{width:auto;padding:12px 20px;font-size:13.5px;}
-.btn.confirm{background:var(--ink);color:var(--pink);box-shadow:0 14px 34px rgba(28,29,33,.7);}
 
 /* loading spinner — sits inside .btn */
 .spinner{
   width:14px;height:14px;
   flex:0 0 auto;
   border-radius:50%;
-  border:2px solid rgba(28,29,33,.28);
-  border-top-color:var(--ink);
+  border:2px solid rgba(2,8,135,.28);
+  border-top-color:var(--blue);
   animation:spin .7s linear infinite;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -249,21 +258,22 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   margin-top:14px;
   font-size:12.5px;
   font-weight:400;
-  color:var(--pink-70);
+  color:var(--lavender-55);
   min-height:16px;
   text-align:center;
   line-height:1.4;
 }
-.msg.warn{color:var(--pink-95);}
+.msg.warn{color:var(--yellow-95);}
 
 /* ---------- app shell ---------- */
 #mainScreen{padding:18px 16px 130px;max-width:720px;margin:0 auto;}
 #mainScreen.active{display:block;}
 
+/* ---------- topbar ---------- */
 .topbar{
   display:flex;
   align-items:center;
-  gap:14px;
+  gap:10px;
   padding:12px 14px;
   border-radius:var(--r-pill);
   margin-bottom:18px;
@@ -275,8 +285,8 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   padding:0;
   border-radius:50%;
   overflow:hidden;
-  background:rgba(203,72,183,.18);
-  color:var(--pink);
+  background:var(--yellow-15);
+  color:var(--yellow);
   font-family:inherit;
   font-size:18px;
   font-weight:600;
@@ -284,30 +294,66 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   place-items:center;
   cursor:pointer;
   transition:transform .18s ease,box-shadow .28s ease;
-  box-shadow:0 0 0 0 rgba(203,72,183,0);
+  box-shadow:0 0 0 0 var(--yellow-15);
 }
 .avatar:active{transform:scale(.94);}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block;}
-.avatar.lg{width:88px;height:88px;font-size:32px;box-shadow:0 16px 40px rgba(203,72,183,.28);}
 
 .who{min-width:0;flex:1;}
-.who .hi{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--pink-40);}
 .who .name{
-  font-size:16px;font-weight:600;color:var(--pink);
+  font-size:15px;font-weight:600;color:var(--lavender);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  line-height:1.2;
 }
 .netpill{
-  flex:0 0 auto;
-  padding:8px 14px;
+  display:inline-block;
+  margin-top:3px;
+  padding:3px 10px;
   border-radius:var(--r-pill);
-  background:rgba(203,72,183,.13);
-  color:var(--pink-70);
-  font-size:11px;
+  background:var(--yellow-15);
+  color:var(--yellow-70);
+  font-size:10px;
   font-weight:600;
-  letter-spacing:.05em;
+  letter-spacing:.08em;
+  text-transform:uppercase;
   transition:background .3s,color .3s;
 }
-.netpill.off{background:rgba(28,29,33,.6);color:var(--pink-40);}
+.netpill.off{background:var(--blue-70);color:var(--lavender-40);}
+
+.settings-btn{
+  flex:0 0 auto;
+  width:38px;height:38px;
+  border:0;outline:0;
+  border-radius:50%;
+  background:var(--yellow-15);
+  color:var(--yellow);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:transform .16s ease,background .25s ease;
+}
+.settings-btn:active{transform:scale(.9);}
+.settings-btn svg{width:18px;height:18px;}
+
+.logout-btn{
+  flex:0 0 auto;
+  padding:9px 14px;
+  border:0;outline:0;
+  border-radius:var(--r-pill);
+  background:var(--yellow-15);
+  color:var(--yellow);
+  font-family:inherit;
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:.02em;
+  cursor:pointer;
+  transition:background .22s,color .22s,transform .16s;
+}
+.logout-btn:active{transform:scale(.95);}
+.logout-btn.armed{
+  background:var(--yellow);
+  color:var(--blue);
+}
 
 /* ---------- recorder ---------- */
 .recorder{
@@ -326,13 +372,13 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   width:98px;height:98px;
   border:0;outline:0;
   border-radius:50%;
-  background:var(--pink);
-  color:var(--ink);
+  background:var(--yellow);
+  color:var(--blue);
   display:grid;
   place-items:center;
   cursor:pointer;
-  box-shadow:0 20px 46px rgba(203,72,183,.40);
-  transition:transform .18s ease,background .3s ease,color .3s ease;
+  box-shadow:0 20px 46px rgba(238,232,44,.40);
+  transition:transform .18s ease,background .3s ease,color .3s ease,box-shadow .3s ease;
 }
 .rec-btn:active{transform:scale(.93);}
 .rec-btn svg{width:38px;height:38px;position:relative;z-index:2;}
@@ -340,12 +386,16 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   content:"";
   position:absolute;inset:0;
   border-radius:50%;
-  background:var(--pink-40);
+  background:var(--yellow-40);
   opacity:0;
   z-index:1;
   transition:opacity .3s;
 }
-.recording .rec-btn{background:var(--ink);color:var(--pink);box-shadow:0 0 40px rgba(203,72,183,.5);}
+.recording .rec-btn{
+  background:var(--blue);
+  color:var(--yellow);
+  box-shadow:0 0 0 1px var(--yellow-40), 0 0 40px rgba(238,232,44,.45);
+}
 .recording .rec-btn::after{opacity:1;animation:halo 1.9s ease-out infinite;}
 @keyframes halo{
   0%{transform:scale(1);opacity:.55;}
@@ -357,15 +407,15 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   font-size:26px;
   font-weight:600;
   letter-spacing:.02em;
-  color:var(--pink);
+  color:var(--yellow);
   font-variant-numeric:tabular-nums;
 }
-.rec-timer span{font-size:14px;font-weight:400;color:var(--pink-40);}
+.rec-timer span{font-size:14px;font-weight:400;color:var(--lavender-40);}
 .rec-hint{
   margin-top:4px;
   font-size:12.5px;
   font-weight:300;
-  color:var(--pink-55);
+  color:var(--lavender-55);
   letter-spacing:.2px;
 }
 .rec-live{
@@ -377,7 +427,7 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   font-size:13px;
   font-weight:300;
   line-height:1.55;
-  color:var(--pink-70);
+  color:var(--lavender-70);
   transition:max-height .35s ease,opacity .35s ease;
   opacity:0;
   padding:0 6px;
@@ -395,8 +445,8 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   padding:11px 8px;
   border:0;outline:0;
   border-radius:var(--r-pill);
-  background:rgba(203,72,183,.08);
-  color:var(--pink-55);
+  background:var(--yellow-08);
+  color:var(--lavender-55);
   font-family:inherit;
   font-size:12.5px;
   font-weight:500;
@@ -404,7 +454,7 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   transition:background .25s,color .25s,transform .16s;
 }
 .chip:active{transform:scale(.96);}
-.chip.active{background:var(--pink);color:var(--ink);font-weight:600;}
+.chip.active{background:var(--yellow);color:var(--blue);font-weight:600;}
 
 /* ---------- note list ---------- */
 .notes{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;}
@@ -419,15 +469,15 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   transition:opacity .3s ease;
 }
 .note.is-done{opacity:.48;}
-.note.is-done .note-text{text-decoration:line-through;text-decoration-color:var(--pink-40);}
+.note.is-done .note-text{text-decoration:line-through;text-decoration-color:var(--lavender-40);}
 
 .icon-btn{
   flex:0 0 auto;
   width:46px;height:46px;
   border:0;outline:0;
   border-radius:50%;
-  background:rgba(203,72,183,.14);
-  color:var(--pink);
+  background:var(--yellow-15);
+  color:var(--yellow);
   display:grid;
   place-items:center;
   cursor:pointer;
@@ -435,17 +485,21 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 }
 .icon-btn:active{transform:scale(.9);}
 .icon-btn svg{width:20px;height:20px;}
-.icon-btn.play{background:var(--pink);color:var(--ink);box-shadow:0 10px 24px rgba(203,72,183,.32);}
-.icon-btn.tiny{width:34px;height:34px;background:rgba(203,72,183,.10);}
+.icon-btn.play{
+  background:var(--yellow);
+  color:var(--blue);
+  box-shadow:0 10px 24px rgba(238,232,44,.32);
+}
+.icon-btn.tiny{width:34px;height:34px;background:var(--yellow-08);}
 .icon-btn.tiny svg{width:15px;height:15px;}
-.icon-btn:hover{background:rgba(203,72,183,.24);}
+.icon-btn.danger{background:rgba(236,229,240,.10);color:var(--lavender-70);}
 
 .note-body{flex:1;min-width:0;}
 .note-text{
   font-size:14.5px;
   font-weight:400;
   line-height:1.45;
-  color:var(--pink);
+  color:var(--lavender);
   word-break:break-word;
   display:-webkit-box;
   -webkit-line-clamp:3;
@@ -457,20 +511,20 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   font-size:11.5px;
   font-weight:400;
   letter-spacing:.03em;
-  color:var(--pink-40);
+  color:var(--lavender-40);
 }
-.note-meta.due{color:var(--pink-70);font-weight:500;}
+.note-meta.due{color:var(--yellow-70);font-weight:500;}
 
 .empty{
   text-align:center;
   padding:52px 24px;
   border-radius:var(--r-xl);
-  color:var(--pink-40);
+  color:var(--lavender-40);
   font-size:13.5px;
   font-weight:300;
   line-height:1.7;
 }
-.empty strong{display:block;font-size:16px;font-weight:600;color:var(--pink-70);margin-bottom:6px;}
+.empty strong{display:block;font-size:16px;font-weight:600;color:var(--lavender-70);margin-bottom:6px;}
 
 /* ---------- overlays / sheets ---------- */
 .overlay{
@@ -480,7 +534,7 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   display:grid;
   place-items:center;
   padding:18px;
-  background:rgba(28,29,33,.72);
+  background:rgba(2,8,135,.72);
   -webkit-backdrop-filter:blur(14px);
   backdrop-filter:blur(14px);
   animation:fade .28s ease both;
@@ -499,30 +553,30 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   display:flex;align-items:center;justify-content:space-between;
   margin-bottom:18px;
 }
-.sheet-title{font-size:19px;font-weight:600;color:var(--pink);letter-spacing:-.01em;}
+.sheet-title{font-size:19px;font-weight:600;color:var(--yellow);letter-spacing:-.01em;}
 
 /* preview player */
 .preview{
   display:flex;align-items:center;gap:14px;
   padding:14px;
   border-radius:var(--r-md);
-  background:rgba(28,29,33,.5);
+  background:var(--blue-55);
   margin-bottom:14px;
 }
 .preview .icon-btn{width:42px;height:42px;}
 .preview-bar{
   flex:1;height:6px;border-radius:var(--r-pill);
-  background:rgba(203,72,183,.16);
+  background:var(--yellow-15);
   overflow:hidden;
 }
 .preview-bar span{
   display:block;height:100%;width:0%;
   border-radius:var(--r-pill);
-  background:var(--pink);
+  background:var(--yellow);
   transition:width .12s linear;
 }
 .preview-dur{
-  font-size:12px;font-weight:500;color:var(--pink-55);
+  font-size:12px;font-weight:500;color:var(--lavender-55);
   font-variant-numeric:tabular-nums;min-width:36px;text-align:right;
 }
 
@@ -532,8 +586,8 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   padding:10px 16px;
   border:0;outline:0;
   border-radius:var(--r-pill);
-  background:rgba(203,72,183,.10);
-  color:var(--pink-70);
+  background:var(--yellow-08);
+  color:var(--lavender-70);
   font-family:inherit;
   font-size:12.5px;
   font-weight:500;
@@ -541,14 +595,7 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   transition:background .22s,color .22s,transform .16s;
 }
 .chips button:active{transform:scale(.95);}
-.chips button.on{background:var(--pink);color:var(--ink);font-weight:600;}
-
-/* profile */
-.profile-top{
-  display:flex;align-items:center;gap:18px;
-  margin-bottom:6px;
-}
-.profile-top .btn{flex:0 0 auto;}
+.chips button.on{background:var(--yellow);color:var(--blue);font-weight:600;}
 
 /* reminder card */
 .reminder-card{
@@ -562,8 +609,8 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   display:inline-block;
   padding:7px 16px;
   border-radius:var(--r-pill);
-  background:var(--pink);
-  color:var(--ink);
+  background:var(--yellow);
+  color:var(--blue);
   font-size:10.5px;
   font-weight:700;
   letter-spacing:.16em;
@@ -571,10 +618,10 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   margin-bottom:18px;
 }
 .reminder-text{
-  font-size:19px;font-weight:500;line-height:1.45;color:var(--pink);
+  font-size:19px;font-weight:500;line-height:1.45;color:var(--lavender);
   margin-bottom:8px;word-break:break-word;
 }
-.reminder-time{font-size:12.5px;color:var(--pink-40);margin-bottom:22px;font-weight:400;}
+.reminder-time{font-size:12.5px;color:var(--lavender-40);margin-bottom:22px;font-weight:400;}
 
 /* toast */
 #toastHost{
@@ -592,19 +639,19 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   display:flex;align-items:center;gap:14px;
   padding:14px 20px;
   border-radius:var(--r-pill);
-  background:rgba(28,29,33,.92);
+  background:var(--blue-90);
   -webkit-backdrop-filter:blur(20px);
   backdrop-filter:blur(20px);
-  color:var(--pink);
+  color:var(--lavender);
   font-size:13px;
   font-weight:500;
-  box-shadow:0 18px 44px rgba(28,29,33,.75),0 0 30px rgba(203,72,183,.18);
+  box-shadow:0 18px 44px rgba(2,8,135,.75),0 0 30px rgba(238,232,44,.18);
   animation:toastIn .35s cubic-bezier(.22,1,.36,1) both;
 }
 .toast.out{animation:toastOut .28s ease forwards;}
 .toast button{
   border:0;outline:0;background:transparent;
-  color:var(--pink);font-family:inherit;font-size:13px;font-weight:700;
+  color:var(--yellow);font-family:inherit;font-size:13px;font-weight:700;
   cursor:pointer;padding:0;letter-spacing:.04em;
 }
 @keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
@@ -616,6 +663,8 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   .brand{font-size:32px;}
   .rec-btn{width:88px;height:88px;}
   .rec-btn svg{width:34px;height:34px;}
+  .logout-btn{padding:8px 12px;font-size:11px;}
+  .settings-btn{width:36px;height:36px;}
 }
 </style>
 </head>
@@ -623,7 +672,7 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 
 <div id="app">
 
-  <!-- ================= AUTH ================= -->
+  <!-- ================= SCREEN 1 — AUTH ================= -->
   <section id="authScreen" class="screen active">
     <div class="auth-card glass">
       <div class="auth-head">
@@ -651,17 +700,29 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
     </div>
   </section>
 
-  <!-- ================= MAIN ================= -->
+  <!-- ================= SCREEN 2 — MAIN ================= -->
   <section id="mainScreen" class="screen">
 
+    <!-- topbar: profile pic · username · settings · logout -->
     <header class="topbar glass">
-      <button id="avatarBtn" class="avatar" aria-label="Open profile"><span id="avatarInitial">·</span></button>
+      <button id="avatarBtn" class="avatar" aria-label="Change profile picture" title="Change profile picture">
+        <span>·</span>
+      </button>
       <div class="who">
-        <div class="hi">Signed in</div>
         <div class="name" id="whoName">—</div>
+        <div class="netpill" id="netPill">Online</div>
       </div>
-      <div class="netpill" id="netPill">Online</div>
+      <button id="settingsBtn" class="settings-btn" type="button" aria-label="Account settings" title="Account settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+        </svg>
+      </button>
+      <button id="logoutBtn" class="logout-btn" type="button" aria-label="Log out">Log out</button>
     </header>
+
+    <!-- hidden file input for avatar upload -->
+    <input type="file" id="avatarInput" accept="image/*" hidden />
 
     <section class="recorder glass" id="recorder">
       <button id="recBtn" class="rec-btn" aria-label="Record">
@@ -724,20 +785,12 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   </div>
 </div>
 
-<!-- ================= PROFILE SHEET ================= -->
-<div class="overlay" id="profileOverlay" hidden>
+<!-- ================= ACCOUNT SHEET ================= -->
+<div class="overlay" id="accountOverlay" hidden>
   <div class="sheet glass">
     <div class="sheet-head">
-      <h2 class="sheet-title">Profile</h2>
-      <button class="icon-btn tiny" id="closeProfile" aria-label="Close">✕</button>
-    </div>
-
-    <div class="profile-top">
-      <button class="avatar lg" id="profileAvatar" aria-label="Profile picture"><span>·</span></button>
-      <label class="btn ghost small">
-        Change photo
-        <input type="file" id="avatarInput" accept="image/*" hidden />
-      </label>
+      <h2 class="sheet-title">Account</h2>
+      <button class="icon-btn tiny" id="closeAccount" aria-label="Close">✕</button>
     </div>
 
     <div class="section-label">Username</div>
@@ -754,10 +807,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
       <button class="btn ghost small" id="savePassword" type="button" style="width:100%">Update password</button>
     </div>
 
-    <div class="section-label">Session</div>
-    <div class="row">
-      <button class="btn confirm" id="logoutBtn" type="button">Log out</button>
-    </div>
     <p class="msg" id="profMsg" role="status" aria-live="polite"></p>
   </div>
 </div>
@@ -784,38 +833,26 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 /* ============================================================================
    MURMUR
    ----------------------------------------------------------------------------
-   AMPLIFY SWAP POINTS (drop-in, no UI changes needed):
-     Auth.register / Auth.login / Auth.changePassword / Auth.changeUsername
+   AMPLIFY SWAP POINTS:
+     Auth.register / login / changePassword / changeUsername
         -> Amplify.Auth.signUp / signIn / updatePassword / updateUserAttributes
-     Session.start / Session.get / Session.end
+     Session.start / get / end
         -> Amplify.Auth.currentSession / signOut
      dbPut / dbDel / dbAllByOwner
         -> Amplify.DataStore.save / delete / query  (offline-first, syncs later)
-     Profile avatar dataURL
+     Avatar dataURL
         -> Amplify.Storage.uploadData (key: avatars/{userId}.jpg)
-   Everything below runs 100% offline until you wire those in.
 
-   FIXES IN THIS REVISION
-     1. Screens only switch AFTER storage is proven readable. Registration
-        and session are rolled back if that fails.
-     2. crypto.subtle guarded in BOTH register and login, and checked before
-        any other validation.
-     3. Dead session token removed.
-     4. Session expiry is now 30 days of INACTIVITY (lastSeen), not 30 days
-        from login.
-     5. enterApp failures no longer surface as "wrong password".
-     6. Passwords are never trimmed, but leading/trailing spaces are rejected
-        at registration so they can't silently break login.
-     7. Real loading state on submit (spinner + label), single-flight guard.
-     8. Cross-tab logout sync via the storage event.
-     9. findUserByName is O(1) via a username index.
-    10. Confirm-password field is cleared when switching modes.
+   SCREEN FLOW
+     Screen 1 (auth)  : sign in / create account
+     Screen 2 (main)  : profile pic (tap to change) · username · settings · logout
+                        + recorder + note list
    ========================================================================== */
 
 const APP = {
   name: 'Murmur',
-  MAX_MS: 3 * 60 * 1000,      // hard 3 minute cap
-  SESSION_DAYS: 30,           // days of inactivity
+  MAX_MS: 3 * 60 * 1000,
+  SESSION_DAYS: 30,
   PBKDF2_ITER: 150000,
 };
 
@@ -887,8 +924,8 @@ const LS = {
   session: 'murmur.session.v1',
 };
 
-let USERS = loadJSON(LS.users, {});   // id -> user record
-let USER_INDEX = {};                  // unameLower -> user record  (O(1) lookup)
+let USERS = loadJSON(LS.users, {});
+let USER_INDEX = {};
 
 function reindex() {
   USER_INDEX = {};
@@ -908,7 +945,6 @@ reindex();
 /* ---------------------------------------------------------------- auth */
 const Auth = {
   async register(username, password, confirm) {
-    // crypto check first — it is the only unrecoverable failure
     if (!SUBTLE_OK) throw new Error(SECURE_MSG);
 
     const name = String(username || '').trim();
@@ -936,7 +972,6 @@ const Auth = {
     };
     USERS[user.id] = user;
     saveUsers();
-    // NOTE: session is started by the caller only after storage is verified.
     return user;
   },
 
@@ -944,7 +979,6 @@ const Auth = {
     if (!SUBTLE_OK) throw new Error(SECURE_MSG);
 
     const user = findUserByName(username);
-    // Always derive, even on unknown user — keeps timing uniform.
     const salt = user ? user.salt : randomSaltB64();
     const iter = user ? user.iter : APP.PBKDF2_ITER;
     const hash = await deriveHash(String(password ?? ''), salt, iter);
@@ -995,7 +1029,6 @@ const Auth = {
     return u;
   },
 
-  /* used only to roll back a registration that failed post-creation */
   removeUser(userId) {
     if (!USERS[userId]) return;
     delete USERS[userId];
@@ -1012,12 +1045,9 @@ const Session = {
     const s = loadJSON(LS.session, null);
     if (!s || !s.userId) return null;
     if (!USERS[s.userId]) { this.end(); return null; }
-
-    // expiry is measured from last activity, not from sign-in
     const lastTouch = s.lastSeen || s.issuedAt || 0;
     const idleDays = (now() - lastTouch) / 86400000;
     if (idleDays > APP.SESSION_DAYS) { this.end(); return null; }
-
     s.lastSeen = now();
     saveJSON(LS.session, s);
     return s;
@@ -1075,17 +1105,17 @@ const ICON = {
 };
 
 /* ---------------------------------------------------------------- state */
-let current = null;        // logged-in user record
-let notes = [];            // notes of current user
+let current = null;
+let notes = [];
 let filterMode = 'all';
-let rec = null;            // active recording session
-let pending = null;        // note being composed
+let rec = null;
+let pending = null;
 let playingId = null;
 let playingAudio = null;
 let playingURL = null;
 let reminderTimer = null;
 let activeReminder = null;
-let authBusy = false;      // single-flight guard for the auth form
+let authBusy = false;
 
 /* ---------------------------------------------------------------- toast */
 function toast(message, actionLabel, actionFn, ms = 3200) {
@@ -1118,11 +1148,9 @@ let authMode = 'login';
 function setAuthMode(mode) {
   authMode = mode;
   $$('.seg-btn[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-
   const confirmField = $('#authPass2');
   confirmField.hidden = (mode === 'login');
-  confirmField.value = '';               // FIX: no stale confirm text
-
+  confirmField.value = '';
   $('#authSubmit').textContent = (mode === 'login') ? 'Sign in' : 'Create account';
   $('#authPass').autocomplete = (mode === 'login') ? 'current-password' : 'new-password';
   setAuthMsg('');
@@ -1140,18 +1168,14 @@ function setAuthBusy(busy, label) {
   btn.disabled = busy;
   btn.setAttribute('aria-busy', busy ? 'true' : 'false');
   if (busy) {
-    btn.innerHTML = '<span class="spinner"></span>' +
-      '<span>' + (label || 'Please wait…') + '</span>';
+    btn.innerHTML = '<span class="spinner"></span><span>' + (label || 'Please wait…') + '</span>';
   } else {
     btn.textContent = (authMode === 'login') ? 'Sign in' : 'Create account';
   }
 }
 
 $$('.seg-btn[data-mode]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    if (authBusy) return;
-    setAuthMode(btn.dataset.mode);
-  });
+  btn.addEventListener('click', () => { if (!authBusy) setAuthMode(btn.dataset.mode); });
 });
 
 $('#authForm').addEventListener('submit', async e => {
@@ -1166,7 +1190,6 @@ $('#authForm').addEventListener('submit', async e => {
   setAuthMsg('');
   setAuthBusy(true, registering ? 'Creating account…' : 'Signing in…');
 
-  /* ---- step 1: credentials ---- */
   let account;
   try {
     account = registering
@@ -1178,14 +1201,12 @@ $('#authForm').addEventListener('submit', async e => {
     return;
   }
 
-  /* ---- step 2: prove storage works BEFORE switching screens ---- */
   let loadedNotes;
   try {
     if (!DB) await openDB();
     loadedNotes = await dbAllByOwner(account.id);
   } catch (err) {
     console.error('Storage failed after auth:', err);
-    // roll everything back so the user is not left half-registered
     Session.end();
     if (registering) Auth.removeUser(account.id);
     current = null;
@@ -1194,7 +1215,6 @@ $('#authForm').addEventListener('submit', async e => {
     return;
   }
 
-  /* ---- step 3: commit ---- */
   current = account;
   Session.start(account.id);
 
@@ -1207,7 +1227,6 @@ $('#authForm').addEventListener('submit', async e => {
   try {
     await enterApp(loadedNotes);
   } catch (err) {
-    // only the *view* failed here; the account and session are valid
     console.error('enterApp failed:', err);
     current = null;
     Session.end();
@@ -1221,9 +1240,8 @@ function showAuthScreen() {
   $('#authScreen').classList.add('active');
 }
 
-/* ---------------------------------------------------------------- app enter / exit */
+/* ---------------------------------------------------------------- enter / exit */
 async function enterApp(loadedNotes) {
-  // notes were already fetched by the caller — screens switch only now
   notes = Array.isArray(loadedNotes) ? loadedNotes : await dbAllByOwner(current.id);
 
   $('#authScreen').classList.remove('active');
@@ -1236,7 +1254,7 @@ async function enterApp(loadedNotes) {
 }
 
 function exitApp() {
-  stopRecording(true);
+  stopRecording();
   stopPlayback();
   closeAllOverlays();
   Session.end();
@@ -1251,30 +1269,26 @@ function exitApp() {
   setAuthMode('login');
   setAuthBusy(false);
   setAuthMsg('');
-  resetLogoutButton();
+  resetLogout();
 }
 
-/* ---------------------------------------------------------------- header */
+/* ---------------------------------------------------------------- header (screen 2) */
 function renderHeader() {
   if (!current) return;
   $('#whoName').textContent = current.username;
 
   const av = $('#avatarBtn');
-  const prof = $('#profileAvatar');
-
-  [av, prof].forEach(node => {
-    node.innerHTML = '';
-    if (current.avatar) {
-      const img = document.createElement('img');
-      img.src = current.avatar;
-      img.alt = '';
-      node.appendChild(img);
-    } else {
-      const span = document.createElement('span');
-      span.textContent = (current.username || '?').charAt(0).toUpperCase();
-      node.appendChild(span);
-    }
-  });
+  av.innerHTML = '';
+  if (current.avatar) {
+    const img = document.createElement('img');
+    img.src = current.avatar;
+    img.alt = '';
+    av.appendChild(img);
+  } else {
+    const span = document.createElement('span');
+    span.textContent = (current.username || '?').charAt(0).toUpperCase();
+    av.appendChild(span);
+  }
 }
 
 function updateNetStatus() {
@@ -1309,7 +1323,6 @@ function sortedNotes() {
 function renderNotes() {
   const list = $('#noteList');
   list.innerHTML = '';
-
   const items = sortedNotes();
 
   if (!items.length) {
@@ -1321,7 +1334,6 @@ function renderNotes() {
     list.appendChild(empty);
     return;
   }
-
   items.forEach(note => list.appendChild(buildNoteCard(note)));
 }
 
@@ -1346,20 +1358,18 @@ function buildNoteCard(note) {
 
   const meta = document.createElement('div');
   meta.className = 'note-meta' + (note.dueAt && !note.done ? ' due' : '');
-  meta.textContent = note.done
-    ? 'Completed · ' + fmtDue(note.createdAt)
-    : fmtDue(note.dueAt);
+  meta.textContent = note.done ? 'Completed · ' + fmtDue(note.createdAt) : fmtDue(note.dueAt);
   body.appendChild(meta);
 
   const doneBtn = document.createElement('button');
   doneBtn.className = 'icon-btn tiny';
   doneBtn.setAttribute('aria-label', note.done ? 'Mark as not done' : 'Mark as done');
   doneBtn.innerHTML = ICON.check;
-  doneBtn.style.background = note.done ? 'rgba(203,72,183,.28)' : 'rgba(203,72,183,.10)';
+  doneBtn.style.background = note.done ? 'rgba(238,232,44,.28)' : 'rgba(238,232,44,.10)';
   doneBtn.addEventListener('click', () => toggleDone(note));
 
   const delBtn = document.createElement('button');
-  delBtn.className = 'icon-btn tiny';
+  delBtn.className = 'icon-btn tiny danger';
   delBtn.setAttribute('aria-label', 'Delete note');
   delBtn.innerHTML = ICON.x;
   delBtn.addEventListener('click', () => deleteNote(note));
@@ -1408,14 +1418,12 @@ function stopPlayback() {
 
 function togglePlay(note) {
   if (playingId === note.id) { stopPlayback(); renderNotes(); return; }
-
   stopPlayback();
   playingURL = URL.createObjectURL(note.blob);
   playingAudio = new Audio(playingURL);
   playingAudio.onended = () => { stopPlayback(); renderNotes(); };
   playingAudio.onerror = () => { stopPlayback(); renderNotes(); toast('Could not play this note'); };
   playingId = note.id;
-
   playingAudio.play().catch(() => {
     stopPlayback();
     renderNotes();
@@ -1460,15 +1468,9 @@ async function startRecording() {
   }
 
   rec = {
-    mr: recorder,
-    stream,
-    chunks: [],
-    startedAt: now(),
-    interval: null,
-    sr: null,
-    wantSR: false,
-    transcript: '',
-    stopping: false,
+    mr: recorder, stream, chunks: [],
+    startedAt: now(), interval: null,
+    sr: null, wantSR: false, transcript: '',
   };
 
   recorder.ondataavailable = e => {
@@ -1489,18 +1491,13 @@ async function startRecording() {
     if (tooSmall) { toast('Nothing was recorded'); return; }
 
     pending = {
-      blob,
-      mime: blob.type,
-      text,
-      createdAt: now(),
-      previewURL: null,
-      duration: 0,
+      blob, mime: blob.type, text,
+      createdAt: now(), previewURL: null, duration: 0,
     };
     openNoteSheet();
   };
 
   startLiveTranscription();
-
   recorder.start(500);
   setRecordingUI(true);
 
@@ -1530,10 +1527,9 @@ function startLiveTranscription() {
         if (result.isFinal) rec.transcript += result[0].transcript.trim() + ' ';
         else interim += result[0].transcript;
       }
-      const live = $('#recLive');
-      live.textContent = (rec.transcript + interim).trim().slice(-160);
+      $('#recLive').textContent = (rec.transcript + interim).trim().slice(-160);
     };
-    sr.onerror = () => { /* silent — transcription is a bonus */ };
+    sr.onerror = () => {};
     sr.onend = () => {
       if (rec && rec.wantSR) { try { sr.start(); } catch {} }
     };
@@ -1541,13 +1537,12 @@ function startLiveTranscription() {
     rec.sr = sr;
     rec.wantSR = true;
     sr.start();
-  } catch { /* ignore */ }
+  } catch {}
 }
 
 function stopRecording() {
   if (!rec || !rec.mr) return;
   rec.wantSR = false;
-  rec.stopping = true;
   try { rec.sr && rec.sr.abort(); } catch {}
   try { rec.mr.stop(); } catch {}
 }
@@ -1573,8 +1568,7 @@ function resetRecorderUI() {
 }
 
 $('#recBtn').addEventListener('click', () => {
-  if (isRecording()) stopRecording();
-  else startRecording();
+  if (isRecording()) stopRecording(); else startRecording();
 });
 
 /* ---------------------------------------------------------------- note sheet */
@@ -1672,13 +1666,8 @@ $('#saveBtn').addEventListener('click', async () => {
     blob: pending.blob,
   };
 
-  try {
-    await dbPut(note);
-  } catch (err) {
-    console.error(err);
-    toast('Could not save the note');
-    return;
-  }
+  try { await dbPut(note); }
+  catch (err) { console.error(err); toast('Could not save the note'); return; }
 
   notes.push(note);
   closeNoteSheet(true);
@@ -1690,7 +1679,6 @@ $('#saveBtn').addEventListener('click', async () => {
   } else {
     toast('Note saved');
   }
-
   checkDueNotes();
 });
 
@@ -1724,7 +1712,7 @@ async function checkDueNotes() {
       note.notified = true;
       try { await dbPut(note); } catch {}
       showReminder(note);
-      break; // one at a time
+      break;
     }
   }
 }
@@ -1787,27 +1775,11 @@ $$('.chip[data-filter]').forEach(btn => {
   });
 });
 
-/* ---------------------------------------------------------------- profile */
-function openProfile() {
+/* ---------------------------------------------------------------- avatar (screen 2, direct upload) */
+$('#avatarBtn').addEventListener('click', () => {
   if (!current) return;
-  $('#profUsername').value = current.username;
-  $('#profCurrent').value = '';
-  $('#profNew').value = '';
-  $('#profNew2').value = '';
-  $('#profMsg').textContent = '';
-  $('#profMsg').classList.remove('warn');
-  resetLogoutButton();
-  renderHeader();
-  $('#profileOverlay').hidden = false;
-}
-
-function closeProfile() {
-  $('#profileOverlay').hidden = true;
-  resetLogoutButton();
-}
-
-$('#avatarBtn').addEventListener('click', openProfile);
-$('#closeProfile').addEventListener('click', closeProfile);
+  $('#avatarInput').click();
+});
 
 $('#avatarInput').addEventListener('change', async e => {
   const file = e.target.files && e.target.files[0];
@@ -1848,6 +1820,27 @@ function shrinkImage(file, size, quality) {
     reader.readAsDataURL(file);
   });
 }
+
+/* ---------------------------------------------------------------- account sheet */
+function openAccount() {
+  if (!current) return;
+  $('#profUsername').value = current.username;
+  $('#profCurrent').value = '';
+  $('#profNew').value = '';
+  $('#profNew2').value = '';
+  $('#profMsg').textContent = '';
+  $('#profMsg').classList.remove('warn');
+  $('#accountOverlay').hidden = false;
+}
+function closeAccount() {
+  $('#accountOverlay').hidden = true;
+}
+
+$('#settingsBtn').addEventListener('click', openAccount);
+$('#closeAccount').addEventListener('click', closeAccount);
+$('#accountOverlay').addEventListener('click', e => {
+  if (e.target === $('#accountOverlay')) closeAccount();
+});
 
 $('#saveUsername').addEventListener('click', async () => {
   if (!current) return;
@@ -1893,42 +1886,39 @@ $('#savePassword').addEventListener('click', async () => {
   }
 });
 
-/* two-step logout — deliberate, no accidents */
+/* ---------------------------------------------------------------- logout (two-step, screen 2) */
 let logoutArmed = false;
 let logoutTimer = null;
 
-function resetLogoutButton() {
+function resetLogout() {
   logoutArmed = false;
   if (logoutTimer) { clearTimeout(logoutTimer); logoutTimer = null; }
   const btn = $('#logoutBtn');
   if (!btn) return;
   btn.textContent = 'Log out';
-  btn.classList.add('confirm');
+  btn.classList.remove('armed');
 }
 
 $('#logoutBtn').addEventListener('click', () => {
   const btn = $('#logoutBtn');
   if (!logoutArmed) {
     logoutArmed = true;
-    btn.textContent = 'Tap again to log out';
-    btn.classList.add('confirm');
-    logoutTimer = setTimeout(resetLogoutButton, 4000);
+    btn.textContent = 'Confirm?';
+    btn.classList.add('armed');
+    logoutTimer = setTimeout(resetLogout, 3500);
     return;
   }
-  resetLogoutButton();
+  resetLogout();
   exitApp();
 });
 
 /* ---------------------------------------------------------------- overlays */
 function closeAllOverlays() {
   closeNoteSheet(true);
-  $('#profileOverlay').hidden = true;
+  $('#accountOverlay').hidden = true;
   $('#reminderOverlay').hidden = true;
 }
 
-$('#profileOverlay').addEventListener('click', e => {
-  if (e.target === $('#profileOverlay')) closeProfile();
-});
 $('#noteOverlay').addEventListener('click', e => {
   if (e.target === $('#noteOverlay')) closeNoteSheet(true);
 });
@@ -1943,10 +1933,7 @@ window.addEventListener('storage', e => {
 
 /* ---------------------------------------------------------------- lifecycle */
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && current) {
-    checkDueNotes();
-    updateNetStatus();
-  }
+  if (!document.hidden && current) { checkDueNotes(); updateNetStatus(); }
 });
 window.addEventListener('focus', () => { if (current) checkDueNotes(); });
 window.addEventListener('beforeunload', () => {
@@ -1967,7 +1954,6 @@ window.addEventListener('beforeunload', () => {
     await openDB();
   } catch (err) {
     console.error('IndexedDB unavailable:', err);
-    // Do NOT block sign-in display — but warn clearly.
     setTimeout(() => setAuthMsg('Local storage is blocked here. Notes cannot be saved until it is available.', true), 0);
   }
 
