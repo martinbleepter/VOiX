@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1C1D21" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Murmur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   MURMUR — tokens
+   Only two colours exist in this app:
+   #CB48B7  (pink)   #1C1D21 (ink)
+   Everything else is an alpha of those two.
+   ============================================================ */
+:root{
+  --pink:#CB48B7;
+  --ink:#1C1D21;
+
+  --pink-95:rgba(203,72,183,.95);
+  --pink-70:rgba(203,72,183,.70);
+  --pink-55:rgba(203,72,183,.55);
+  --pink-40:rgba(203,72,183,.40);
+  --pink-25:rgba(203,72,183,.25);
+  --pink-15:rgba(203,72,183,.15);
+  --pink-08:rgba(203,72,183,.08);
+  --pink-05:rgba(203,72,183,.05);
+
+  --ink-80:rgba(28,29,33,.80);
+  --ink-65:rgba(28,29,33,.65);
+  --ink-45:rgba(28,29,33,.45);
+
+  --r-xl:34px;
+  --r-lg:26px;
+  --r-md:20px;
+  --r-sm:16px;
+  --r-pill:999px;
+
+  color-scheme: dark;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+[hidden]{display:none !important;}
+
+html,body{height:100%;}
+body{
+  margin:0;
+  min-height:100dvh;
+  background:var(--ink);
+  color:var(--pink);
+  font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-weight:400;
+  letter-spacing:.1px;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ambient pink light behind the frosted glass */
+body::before{
+  content:"";
+  position:fixed;
+  inset:-25%;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(38% 34% at 16% 6%,  rgba(203,72,183,.45), transparent 72%),
+    radial-gradient(32% 30% at 90% 0%,  rgba(203,72,183,.28), transparent 72%),
+    radial-gradient(46% 40% at 52% 112%,rgba(203,72,183,.24), transparent 72%);
+  filter:blur(46px);
+}
+
+#app{position:relative;z-index:1;min-height:100dvh;}
+
+/* ---------- glass primitive ---------- */
+.glass{
+  background:rgba(203,72,183,.075);
+  -webkit-backdrop-filter:blur(24px) saturate(170%);
+  backdrop-filter:blur(24px) saturate(170%);
+  border:0;
+  outline:0;
+  border-radius:var(--r-xl);
+  box-shadow:
+    0 24px 60px rgba(28,29,33,.60),
+    0 0 60px rgba(203,72,183,.10);
+}
+
+/* ---------- typography ---------- */
+h1,h2,h3,p{margin:0;}
+.brand{
+  font-size:38px;
+  font-weight:700;
+  letter-spacing:-.03em;
+  line-height:1;
+  color:var(--pink);
+}
+.brand em{font-style:normal;color:var(--pink-40);}
+.tagline{
+  font-size:13px;
+  font-weight:300;
+  color:var(--pink-55);
+  margin-top:10px;
+  letter-spacing:.2px;
+}
+.section-label{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--pink-40);
+  margin:22px 4px 10px;
+}
+
+/* ---------- screens ---------- */
+.screen{display:none;}
+.screen.active{display:block;}
+
+#authScreen{
+  min-height:100dvh;
+  display:grid;
+  place-items:center;
+  padding:22px;
+}
+#authScreen.active{display:grid;}
+
+/* ---------- auth card ---------- */
+.auth-card{
+  width:min(430px,100%);
+  padding:34px 26px 26px;
+  border-radius:var(--r-xl);
+  animation:rise .5s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+
+.auth-head{margin-bottom:26px;}
+.dot{
+  display:inline-block;
+  width:9px;height:9px;border-radius:50%;
+  background:var(--pink);
+  box-shadow:0 0 16px var(--pink);
+  vertical-align:middle;
+  margin-left:6px;
+  transform:translateY(-8px);
+}
+
+/* segmented control */
+.seg{
+  display:flex;
+  gap:6px;
+  padding:6px;
+  border-radius:var(--r-pill);
+  background:rgba(28,29,33,.55);
+  margin-bottom:20px;
+}
+.seg-btn{
+  flex:1;
+  padding:12px 10px;
+  border:0;
+  outline:0;
+  border-radius:var(--r-pill);
+  background:transparent;
+  color:var(--pink-55);
+  font-family:inherit;
+  font-size:13.5px;
+  font-weight:500;
+  cursor:pointer;
+  transition:background .28s ease,color .28s ease,transform .18s ease;
+}
+.seg-btn:active{transform:scale(.97);}
+.seg-btn.active{
+  background:var(--pink);
+  color:var(--ink);
+  font-weight:600;
+  box-shadow:0 10px 26px rgba(203,72,183,.35);
+}
+
+/* fields */
+.field{
+  display:block;
+  width:100%;
+  padding:16px 20px;
+  border:0;
+  outline:0;
+  border-radius:var(--r-md);
+  background:rgba(28,29,33,.62);
+  color:var(--pink);
+  font-family:inherit;
+  font-size:15px;
+  font-weight:400;
+  transition:background .25s ease;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.field + .field{margin-top:12px;}
+.field::placeholder{color:var(--pink-25);font-weight:300;}
+.field:focus{background:rgba(203,72,183,.14);}
+
+textarea.field{resize:none;line-height:1.5;min-height:88px;}
+
+/* buttons */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  padding:16px 20px;
+  border:0;
+  outline:0;
+  border-radius:var(--r-pill);
+  background:var(--pink);
+  color:var(--ink);
+  font-family:inherit;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform .16s ease,box-shadow .28s ease,background .25s ease,color .25s ease;
+  box-shadow:0 14px 34px rgba(203,72,183,.32);
+}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.55;cursor:default;transform:none;}
+.btn.ghost{
+  background:rgba(203,72,183,.13);
+  color:var(--pink);
+  box-shadow:none;
+  font-weight:500;
+}
+.btn.ghost:active{background:rgba(203,72,183,.22);}
+.btn.small{width:auto;padding:12px 20px;font-size:13.5px;}
+.btn.confirm{background:var(--ink);color:var(--pink);box-shadow:0 14px 34px rgba(28,29,33,.7);}
+
+.row{display:flex;gap:10px;margin-top:16px;}
+.row .btn{flex:1;}
+
+.msg{
+  margin-top:14px;
+  font-size:12.5px;
+  font-weight:400;
+  color:var(--pink-70);
+  min-height:16px;
+  text-align:center;
+  line-height:1.4;
+}
+
+/* ---------- app shell ---------- */
+#mainScreen{padding:18px 16px 130px;max-width:720px;margin:0 auto;}
+#mainScreen.active{display:block;}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:12px 14px;
+  border-radius:var(--r-pill);
+  margin-bottom:18px;
+}
+.avatar{
+  width:46px;height:46px;
+  flex:0 0 auto;
+  border:0;outline:0;
+  padding:0;
+  border-radius:50%;
+  overflow:hidden;
+  background:rgba(203,72,183,.18);
+  color:var(--pink);
+  font-family:inherit;
+  font-size:18px;
+  font-weight:600;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:transform .18s ease,box-shadow .28s ease;
+  box-shadow:0 0 0 0 rgba(203,72,183,0);
+}
+.avatar:active{transform:scale(.94);}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+.avatar.lg{width:88px;height:88px;font-size:32px;box-shadow:0 16px 40px rgba(203,72,183,.28);}
+
+.who{min-width:0;flex:1;}
+.who .hi{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--pink-40);}
+.who .name{
+  font-size:16px;font-weight:600;color:var(--pink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.netpill{
+  flex:0 0 auto;
+  padding:8px 14px;
+  border-radius:var(--r-pill);
+  background:rgba(203,72,183,.13);
+  color:var(--pink-70);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.05em;
+  transition:background .3s,color .3s;
+}
+.netpill.off{background:rgba(28,29,33,.6);color:var(--pink-40);}
+
+/* ---------- recorder ---------- */
+.recorder{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:16px;
+  padding:28px 22px 24px;
+  border-radius:var(--r-xl);
+  margin-bottom:20px;
+  overflow:hidden;
+  position:relative;
+}
+.rec-btn{
+  position:relative;
+  width:98px;height:98px;
+  border:0;outline:0;
+  border-radius:50%;
+  background:var(--pink);
+  color:var(--ink);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  box-shadow:0 20px 46px rgba(203,72,183,.40);
+  transition:transform .18s ease,background .3s ease,color .3s ease;
+}
+.rec-btn:active{transform:scale(.93);}
+.rec-btn svg{width:38px;height:38px;position:relative;z-index:2;}
+.rec-btn::after{
+  content:"";
+  position:absolute;inset:0;
+  border-radius:50%;
+  background:var(--pink-40);
+  opacity:0;
+  z-index:1;
+  transition:opacity .3s;
+}
+.recording .rec-btn{background:var(--ink);color:var(--pink);box-shadow:0 0 40px rgba(203,72,183,.5);}
+.recording .rec-btn::after{opacity:1;animation:halo 1.9s ease-out infinite;}
+@keyframes halo{
+  0%{transform:scale(1);opacity:.55;}
+  100%{transform:scale(1.6);opacity:0;}
+}
+
+.rec-meta{text-align:center;}
+.rec-timer{
+  font-size:26px;
+  font-weight:600;
+  letter-spacing:.02em;
+  color:var(--pink);
+  font-variant-numeric:tabular-nums;
+}
+.rec-timer span{font-size:14px;font-weight:400;color:var(--pink-40);}
+.rec-hint{
+  margin-top:4px;
+  font-size:12.5px;
+  font-weight:300;
+  color:var(--pink-55);
+  letter-spacing:.2px;
+}
+.rec-live{
+  width:100%;
+  min-height:0;
+  max-height:0;
+  overflow:hidden;
+  text-align:center;
+  font-size:13px;
+  font-weight:300;
+  line-height:1.55;
+  color:var(--pink-70);
+  transition:max-height .35s ease,opacity .35s ease;
+  opacity:0;
+  padding:0 6px;
+}
+.recording .rec-live{max-height:96px;opacity:1;}
+
+/* ---------- filters ---------- */
+.filters{
+  display:flex;
+  gap:8px;
+  margin-bottom:16px;
+}
+.chip{
+  flex:1;
+  padding:11px 8px;
+  border:0;outline:0;
+  border-radius:var(--r-pill);
+  background:rgba(203,72,183,.08);
+  color:var(--pink-55);
+  font-family:inherit;
+  font-size:12.5px;
+  font-weight:500;
+  cursor:pointer;
+  transition:background .25s,color .25s,transform .16s;
+}
+.chip:active{transform:scale(.96);}
+.chip.active{background:var(--pink);color:var(--ink);font-weight:600;}
+
+/* ---------- note list ---------- */
+.notes{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;}
+
+.note{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:16px;
+  border-radius:var(--r-lg);
+  animation:rise .38s cubic-bezier(.22,1,.36,1) both;
+  transition:opacity .3s ease;
+}
+.note.is-done{opacity:.48;}
+.note.is-done .note-text{text-decoration:line-through;text-decoration-color:var(--pink-40);}
+
+.icon-btn{
+  flex:0 0 auto;
+  width:46px;height:46px;
+  border:0;outline:0;
+  border-radius:50%;
+  background:rgba(203,72,183,.14);
+  color:var(--pink);
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:transform .16s ease,background .25s ease,color .25s ease;
+}
+.icon-btn:active{transform:scale(.9);}
+.icon-btn svg{width:20px;height:20px;}
+.icon-btn.play{background:var(--pink);color:var(--ink);box-shadow:0 10px 24px rgba(203,72,183,.32);}
+.icon-btn.tiny{width:34px;height:34px;background:rgba(203,72,183,.10);}
+.icon-btn.tiny svg{width:15px;height:15px;}
+.icon-btn:hover{background:rgba(203,72,183,.24);}
+
+.note-body{flex:1;min-width:0;}
+.note-text{
+  font-size:14.5px;
+  font-weight:400;
+  line-height:1.45;
+  color:var(--pink);
+  word-break:break-word;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.note-meta{
+  margin-top:5px;
+  font-size:11.5px;
+  font-weight:400;
+  letter-spacing:.03em;
+  color:var(--pink-40);
+}
+.note-meta.due{color:var(--pink-70);font-weight:500;}
+
+.empty{
+  text-align:center;
+  padding:52px 24px;
+  border-radius:var(--r-xl);
+  color:var(--pink-40);
+  font-size:13.5px;
+  font-weight:300;
+  line-height:1.7;
+}
+.empty strong{display:block;font-size:16px;font-weight:600;color:var(--pink-70);margin-bottom:6px;}
+
+/* ---------- overlays / sheets ---------- */
+.overlay{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  display:grid;
+  place-items:center;
+  padding:18px;
+  background:rgba(28,29,33,.72);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  animation:fade .28s ease both;
+  overflow-y:auto;
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+.sheet{
+  width:min(470px,100%);
+  padding:26px 22px 22px;
+  border-radius:var(--r-xl);
+  animation:rise .42s cubic-bezier(.22,1,.36,1) both;
+  margin:auto;
+}
+.sheet-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;
+}
+.sheet-title{font-size:19px;font-weight:600;color:var(--pink);letter-spacing:-.01em;}
+
+/* preview player */
+.preview{
+  display:flex;align-items:center;gap:14px;
+  padding:14px;
+  border-radius:var(--r-md);
+  background:rgba(28,29,33,.5);
+  margin-bottom:14px;
+}
+.preview .icon-btn{width:42px;height:42px;}
+.preview-bar{
+  flex:1;height:6px;border-radius:var(--r-pill);
+  background:rgba(203,72,183,.16);
+  overflow:hidden;
+}
+.preview-bar span{
+  display:block;height:100%;width:0%;
+  border-radius:var(--r-pill);
+  background:var(--pink);
+  transition:width .12s linear;
+}
+.preview-dur{
+  font-size:12px;font-weight:500;color:var(--pink-55);
+  font-variant-numeric:tabular-nums;min-width:36px;text-align:right;
+}
+
+/* due chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
+.chips button{
+  padding:10px 16px;
+  border:0;outline:0;
+  border-radius:var(--r-pill);
+  background:rgba(203,72,183,.10);
+  color:var(--pink-70);
+  font-family:inherit;
+  font-size:12.5px;
+  font-weight:500;
+  cursor:pointer;
+  transition:background .22s,color .22s,transform .16s;
+}
+.chips button:active{transform:scale(.95);}
+.chips button.on{background:var(--pink);color:var(--ink);font-weight:600;}
+
+/* profile */
+.profile-top{
+  display:flex;align-items:center;gap:18px;
+  margin-bottom:6px;
+}
+.profile-top .btn{flex:0 0 auto;}
+
+/* reminder card */
+.reminder-card{
+  width:min(420px,100%);
+  padding:30px 24px 22px;
+  border-radius:var(--r-xl);
+  text-align:center;
+  animation:rise .45s cubic-bezier(.22,1,.36,1) both;
+}
+.reminder-badge{
+  display:inline-block;
+  padding:7px 16px;
+  border-radius:var(--r-pill);
+  background:var(--pink);
+  color:var(--ink);
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
+.reminder-text{
+  font-size:19px;font-weight:500;line-height:1.45;color:var(--pink);
+  margin-bottom:8px;word-break:break-word;
+}
+.reminder-time{font-size:12.5px;color:var(--pink-40);margin-bottom:22px;font-weight:400;}
+
+/* toast */
+#toastHost{
+  position:fixed;
+  left:50%;bottom:26px;
+  transform:translateX(-50%);
+  z-index:90;
+  display:flex;flex-direction:column;gap:10px;
+  align-items:center;
+  pointer-events:none;
+  width:min(420px,calc(100% - 32px));
+}
+.toast{
+  pointer-events:auto;
+  display:flex;align-items:center;gap:14px;
+  padding:14px 20px;
+  border-radius:var(--r-pill);
+  background:rgba(28,29,33,.92);
+  -webkit-backdrop-filter:blur(20px);
+  backdrop-filter:blur(20px);
+  color:var(--pink);
+  font-size:13px;
+  font-weight:500;
+  box-shadow:0 18px 44px rgba(28,29,33,.75),0 0 30px rgba(203,72,183,.18);
+  animation:toastIn .35s cubic-bezier(.22,1,.36,1) both;
+}
+.toast.out{animation:toastOut .28s ease forwards;}
+.toast button{
+  border:0;outline:0;background:transparent;
+  color:var(--pink);font-family:inherit;font-size:13px;font-weight:700;
+  cursor:pointer;padding:0;letter-spacing:.04em;
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(12px) scale(.96)}}
+
+/* scrollbar */
+::-webkit-scrollbar{width:0;height:0;}
+
+@media (max-width:400px){
+  .brand{font-size:32px;}
+  .rec-btn{width:88px;height:88px;}
+  .rec-btn svg{width:34px;height:34px;}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ================= AUTH ================= -->
+  <section id="authScreen" class="screen active">
+    <div class="auth-card glass">
+      <div class="auth-head">
+        <h1 class="brand">Murmur<span class="dot"></span></h1>
+        <p class="tagline">Speak it. It comes back to you.</p>
+      </div>
+
+      <div class="seg" role="tablist">
+        <button class="seg-btn active" data-mode="login" type="button">Sign in</button>
+        <button class="seg-btn" data-mode="register" type="button">Create</button>
+      </div>
+
+      <form id="authForm" novalidate>
+        <input id="authUser" class="field" type="text" placeholder="Username"
+               autocomplete="username" autocapitalize="none" spellcheck="false" />
+        <input id="authPass" class="field" type="password" placeholder="Password"
+               autocomplete="current-password" />
+        <input id="authPass2" class="field" type="password" placeholder="Confirm password"
+               autocomplete="new-password" hidden />
+        <div class="row">
+          <button id="authSubmit" class="btn" type="submit">Sign in</button>
+        </div>
+        <p id="authMsg" class="msg"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= MAIN ================= -->
+  <section id="mainScreen" class="screen">
+
+    <header class="topbar glass">
+      <button id="avatarBtn" class="avatar" aria-label="Open profile"><span id="avatarInitial">·</span></button>
+      <div class="who">
+        <div class="hi">Signed in</div>
+        <div class="name" id="whoName">—</div>
+      </div>
+      <div class="netpill" id="netPill">Online</div>
+    </header>
+
+    <section class="recorder glass" id="recorder">
+      <button id="recBtn" class="rec-btn" aria-label="Record">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/>
+          <path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.08A7 7 0 0 0 19 11Z"/>
+        </svg>
+      </button>
+      <div class="rec-meta">
+        <div class="rec-timer" id="recTimer">0:00<span> / 3:00</span></div>
+        <div class="rec-hint" id="recHint">Tap to record a task</div>
+      </div>
+      <div class="rec-live" id="recLive"></div>
+    </section>
+
+    <div class="filters">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="upcoming">Upcoming</button>
+      <button class="chip" data-filter="done">Done</button>
+    </div>
+
+    <ul class="notes" id="noteList"></ul>
+  </section>
+
+</div>
+
+<!-- ================= NEW NOTE SHEET ================= -->
+<div class="overlay" id="noteOverlay" hidden>
+  <div class="sheet glass">
+    <div class="sheet-head">
+      <h2 class="sheet-title">New note</h2>
+      <button class="icon-btn tiny" id="closeNote" aria-label="Close">✕</button>
+    </div>
+
+    <div class="preview">
+      <button class="icon-btn" id="previewPlay" aria-label="Preview">▶</button>
+      <div class="preview-bar"><span id="previewFill"></span></div>
+      <span class="preview-dur" id="previewDur">0:00</span>
+    </div>
+    <audio id="previewAudio" hidden></audio>
+
+    <textarea id="noteText" class="field" rows="3"
+      placeholder="What's to be done?"></textarea>
+
+    <div class="chips" id="dueChips">
+      <button type="button" data-mins="5">5 min</button>
+      <button type="button" data-mins="30">30 min</button>
+      <button type="button" data-mins="60">1 hour</button>
+      <button type="button" data-mins="180">3 hours</button>
+      <button type="button" data-when="tonight">Tonight</button>
+      <button type="button" data-when="tomorrow">Tomorrow 9am</button>
+    </div>
+
+    <input type="datetime-local" id="noteDue" class="field" />
+
+    <div class="row">
+      <button class="btn ghost" id="discardBtn" type="button">Discard</button>
+      <button class="btn" id="saveBtn" type="button">Save note</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PROFILE SHEET ================= -->
+<div class="overlay" id="profileOverlay" hidden>
+  <div class="sheet glass">
+    <div class="sheet-head">
+      <h2 class="sheet-title">Profile</h2>
+      <button class="icon-btn tiny" id="closeProfile" aria-label="Close">✕</button>
+    </div>
+
+    <div class="profile-top">
+      <button class="avatar lg" id="profileAvatar" aria-label="Profile picture"><span>·</span></button>
+      <label class="btn ghost small">
+        Change photo
+        <input type="file" id="avatarInput" accept="image/*" hidden />
+      </label>
+    </div>
+
+    <div class="section-label">Username</div>
+    <input id="profUsername" class="field" type="text" autocapitalize="none" spellcheck="false" />
+    <div class="row">
+      <button class="btn ghost small" id="saveUsername" type="button" style="width:100%">Update username</button>
+    </div>
+
+    <div class="section-label">Password</div>
+    <input id="profCurrent" class="field" type="password" placeholder="Current password" autocomplete="current-password" />
+    <input id="profNew" class="field" type="password" placeholder="New password" autocomplete="new-password" />
+    <input id="profNew2" class="field" type="password" placeholder="Confirm new password" autocomplete="new-password" />
+    <div class="row">
+      <button class="btn ghost small" id="savePassword" type="button" style="width:100%">Update password</button>
+    </div>
+
+    <div class="section-label">Session</div>
+    <div class="row">
+      <button class="btn confirm" id="logoutBtn" type="button">Log out</button>
+    </div>
+    <p class="msg" id="profMsg"></p>
+  </div>
+</div>
+
+<!-- ================= REMINDER ================= -->
+<div class="overlay" id="reminderOverlay" hidden>
+  <div class="reminder-card glass">
+    <div class="reminder-badge">Reminder</div>
+    <p class="reminder-text" id="reminderText">—</p>
+    <p class="reminder-time" id="reminderTime">—</p>
+    <div class="row" style="margin-top:0">
+      <button class="btn ghost" id="reminderPlay" type="button">Play</button>
+      <button class="btn" id="reminderDone" type="button">Done</button>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="reminderSnooze" type="button" style="width:100%">Snooze 10 min</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastHost"></div>
+
+<script>
+/* ============================================================================
+   MURMUR
+   ----------------------------------------------------------------------------
+   AMPLIFY SWAP POINTS (drop-in, no UI changes needed):
+     Auth.register / Auth.login / Auth.changePassword / Auth.changeUsername
+        -> Amplify.Auth.signUp / signIn / updatePassword / updateUserAttributes
+     Session.start / Session.get / Session.end
+        -> Amplify.Auth.currentSession / signOut
+     dbPut / dbDel / dbAllByOwner
+        -> Amplify.DataStore.save / delete / query  (offline-first, syncs later)
+     Profile avatar dataURL
+        -> Amplify.Storage.uploadData (key: avatars/{userId}.jpg)
+   Everything below runs 100% offline until you wire those in.
+   ========================================================================== */
+
+const APP = {
+  name: 'Murmur',
+  MAX_MS: 3 * 60 * 1000,      // hard 3 minute cap
+  SESSION_DAYS: 30,
+  PBKDF2_ITER: 150000,
+};
+
+/* ---------------------------------------------------------------- utils */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const now = () => Date.now();
+const uid = () => (crypto.randomUUID ? crypto.randomUUID()
+  : 'id-' + Math.random().toString(36).slice(2) + now().toString(36));
+
+function loadJSON(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; }
+  catch { return fallback; }
+}
+function saveJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { console.warn(e); }
+}
+function bufToB64(buf) {
+  const bytes = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function b64ToBuf(b64) {
+  const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function fmtClock(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+}
+function fmtDue(ts) {
+  if (!ts) return 'No reminder';
+  const d = new Date(ts), t = new Date();
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (d.toDateString() === t.toDateString()) return 'Today · ' + time;
+  const tom = new Date(t); tom.setDate(t.getDate() + 1);
+  if (d.toDateString() === tom.toDateString()) return 'Tomorrow · ' + time;
+  const yes = new Date(t); yes.setDate(t.getDate() - 1);
+  if (d.toDateString() === yes.toDateString()) return 'Yesterday · ' + time;
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' + time;
+}
+function toLocalInput(ts) {
+  const d = new Date(ts), p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
+    + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+/* ---------------------------------------------------------------- crypto */
+const SUBTLE_OK = !!(window.crypto && window.crypto.subtle);
+const ENC = new TextEncoder();
+
+async function deriveHash(password, saltB64, iterations) {
+  const key = await crypto.subtle.importKey('raw', ENC.encode(password),
+    'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: b64ToBuf(saltB64), iterations, hash: 'SHA-256' },
+    key, 256);
+  return bufToB64(bits);
+}
+function randomSaltB64() {
+  return bufToB64(crypto.getRandomValues(new Uint8Array(16)));
+}
+
+/* ---------------------------------------------------------------- storage */
+const LS = {
+  users:   'murmur.users.v1',
+  session: 'murmur.session.v1',
+};
+
+let USERS = loadJSON(LS.users, {});   // id -> user record
+
+function saveUsers() { saveJSON(LS.users, USERS); }
+
+function findUserByName(name) {
+  const lower = String(name || '').trim().toLowerCase();
+  return Object.values(USERS).find(u => u.unameLower === lower) || null;
+}
+
+/* ---------------------------------------------------------------- auth */
+const Auth = {
+  async register(username, password, confirm) {
+    const name = String(username || '').trim();
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(name))
+      throw new Error('Username: 3–20 letters, numbers or underscore');
+    if (!password || password.length < 8)
+      throw new Error('Password must be at least 8 characters');
+    if (password !== confirm)
+      throw new Error('Passwords do not match');
+    if (findUserByName(name))
+      throw new Error('That username is already taken');
+    if (!SUBTLE_OK)
+      throw new Error('Secure context required — serve over https or localhost');
+
+    const salt = randomSaltB64();
+    const hash = await deriveHash(password, salt, APP.PBKDF2_ITER);
+    const user = {
+      id: uid(),
+      username: name,
+      unameLower: name.toLowerCase(),
+      salt, hash, iter: APP.PBKDF2_ITER,
+      avatar: '',
+      createdAt: now(),
+      updatedAt: now(),
+    };
+    USERS[user.id] = user;
+    saveUsers();
+    Session.start(user.id);
+    return user;
+  },
+
+  async login(username, password) {
+    const user = findUserByName(username);
+    // Always derive, even on unknown user — keeps timing uniform.
+    const salt = user ? user.salt : randomSaltB64();
+    const iter = user ? user.iter : APP.PBKDF2_ITER;
+    const hash = await deriveHash(String(password || ''), salt, iter);
+    if (!user || hash !== user.hash) throw new Error('Wrong username or password');
+    Session.start(user.id);
+    return user;
+  },
+
+  async changePassword(userId, currentPw, newPw, confirmPw) {
+    const u = USERS[userId];
+    if (!u) throw new Error('Account not found');
+    if (!newPw || newPw.length < 8) throw new Error('New password must be at least 8 characters');
+    if (newPw !== confirmPw) throw new Error('New passwords do not match');
+    const current = await deriveHash(String(currentPw || ''), u.salt, u.iter);
+    if (current !== u.hash) throw new Error('Current password is incorrect');
+    const salt = randomSaltB64();
+    u.salt = salt;
+    u.hash = await deriveHash(newPw, salt, APP.PBKDF2_ITER);
+    u.iter = APP.PBKDF2_ITER;
+    u.updatedAt = now();
+    saveUsers();
+  },
+
+  async changeUsername(userId, newName) {
+    const u = USERS[userId];
+    if (!u) throw new Error('Account not found');
+    const name = String(newName || '').trim();
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(name))
+      throw new Error('Username: 3–20 letters, numbers or underscore');
+    if (name.toLowerCase() === u.unameLower) return u;
+    const clash = findUserByName(name);
+    if (clash && clash.id !== userId) throw new Error('That username is already taken');
+    u.username = name;
+    u.unameLower = name.toLowerCase();
+    u.updatedAt = now();
+    saveUsers();
+    return u;
+  },
+
+  setAvatar(userId, dataUrl) {
+    const u = USERS[userId];
+    if (!u) return null;
+    u.avatar = dataUrl || '';
+    u.updatedAt = now();
+    saveUsers();
+    return u;
+  },
+};
+
+/* ---------------------------------------------------------------- session */
+const Session = {
+  start(userId) {
+    saveJSON(LS.session, {
+      userId,
+      token: bufToB64(crypto.getRandomValues(new Uint8Array(24))),
+      issuedAt: now(),
+      lastSeen: now(),
+    });
+  },
+  get() {
+    const s = loadJSON(LS.session, null);
+    if (!s || !s.userId) return null;
+    const ageDays = (now() - s.issuedAt) / 86400000;
+    if (ageDays > APP.SESSION_DAYS || !USERS[s.userId]) { this.end(); return null; }
+    s.lastSeen = now();
+    saveJSON(LS.session, s);
+    return s;
+  },
+  end() { localStorage.removeItem(LS.session); },
+};
+
+/* ---------------------------------------------------------------- IndexedDB */
+let DB = null;
+
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open('murmur', 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains('notes')) {
+        const store = db.createObjectStore('notes', { keyPath: 'id' });
+        store.createIndex('owner', 'owner', { unique: false });
+      }
+    };
+    req.onsuccess = () => { DB = req.result; res(DB); };
+    req.onerror = () => rej(req.error);
+  });
+}
+const store = (mode = 'readonly') => DB.transaction('notes', mode).objectStore('notes');
+
+const dbPut = note => new Promise((res, rej) => {
+  const r = store('readwrite').put(note);
+  r.onsuccess = () => res(); r.onerror = () => rej(r.error);
+});
+const dbDel = id => new Promise((res, rej) => {
+  const r = store('readwrite').delete(id);
+  r.onsuccess = () => res(); r.onerror = () => rej(r.error);
+});
+const dbAllByOwner = owner => new Promise((res, rej) => {
+  const r = store().index('owner').getAll(owner);
+  r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error);
+});
+
+/* ---------------------------------------------------------------- icons */
+const ICON = {
+  mic: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.92V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.08A7 7 0 0 0 19 11Z"/></svg>`,
+  stop: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="6.5" width="11" height="11" rx="3.5"/></svg>`,
+  play: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.6-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z"/></svg>`,
+  pause: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="2"/><rect x="14" y="5" width="4" height="14" rx="2"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.55 17.55 4.2 12.2a1.2 1.2 0 0 1 1.7-1.7l3.65 3.65 8.55-8.55a1.2 1.2 0 1 1 1.7 1.7l-9.4 9.4a1.2 1.2 0 0 1-1.85-.15Z"/></svg>`,
+  x: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6 5.6-5.6L17.6 5 12 10.6 6.4 5Z"/></svg>`,
+};
+
+/* ---------------------------------------------------------------- state */
+let current = null;        // logged-in user record
+let notes = [];            // notes of current user
+let filterMode = 'all';
+let rec = null;            // active recording session
+let pending = null;        // note being composed
+let playingId = null;
+let playingAudio = null;
+let playingURL = null;
+let reminderTimer = null;
+let activeReminder = null;
+
+/* ---------------------------------------------------------------- toast */
+function toast(message, actionLabel, actionFn, ms = 3200) {
+  const host = $('#toastHost');
+  const box = document.createElement('div');
+  box.className = 'toast';
+  const span = document.createElement('span');
+  span.textContent = message;
+  box.appendChild(span);
+  if (actionLabel) {
+    const b = document.createElement('button');
+    b.textContent = actionLabel;
+    b.onclick = () => { try { actionFn && actionFn(); } finally { dismiss(); } };
+    box.appendChild(b);
+  }
+  host.appendChild(box);
+  let done = false;
+  const dismiss = () => {
+    if (done) return; done = true;
+    box.classList.add('out');
+    setTimeout(() => box.remove(), 280);
+  };
+  setTimeout(dismiss, ms);
+  return dismiss;
+}
+
+/* ---------------------------------------------------------------- auth UI */
+let authMode = 'login';
+
+function setAuthMode(mode) {
+  authMode = mode;
+  $$('.seg-btn[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  $('#authPass2').hidden = (mode === 'login');
+  $('#authSubmit').textContent = (mode === 'login') ? 'Sign in' : 'Create account';
+  $('#authPass').autocomplete = (mode === 'login') ? 'current-password' : 'new-password';
+  $('#authMsg').textContent = '';
+  $('#authUser').focus({ preventScroll: true });
+}
+
+$$('.seg-btn[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => setAuthMode(btn.dataset.mode));
+});
+
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const submit = $('#authSubmit');
+  const msg = $('#authMsg');
+  const user = $('#authUser').value;
+  const pass = $('#authPass').value;
+  const conf = $('#authPass2').value;
+
+  msg.textContent = '';
+  submit.disabled = true;
+  const original = submit.textContent;
+  submit.textContent = 'Please wait…';
+
+  try {
+    const account = (authMode === 'login')
+      ? await Auth.login(user, pass)
+      : await Auth.register(user, pass, conf);
+
+    current = account;
+    $('#authPass').value = '';
+    $('#authPass2').value = '';
+    $('#authUser').value = '';
+    await enterApp();
+  } catch (err) {
+    msg.textContent = err && err.message ? err.message : 'Something went wrong';
+  } finally {
+    submit.disabled = false;
+    submit.textContent = original;
+  }
+});
+
+/* ---------------------------------------------------------------- app enter / exit */
+async function enterApp() {
+  $('#authScreen').classList.remove('active');
+  $('#mainScreen').classList.add('active');
+
+  notes = await dbAllByOwner(current.id);
+  renderHeader();
+  renderNotes();
+  updateNetStatus();
+  startReminderLoop();
+}
+
+function exitApp() {
+  stopRecording(true);
+  stopPlayback();
+  closeAllOverlays();
+  Session.end();
+  current = null;
+  notes = [];
+  pending = null;
+  activeReminder = null;
+  stopReminderLoop();
+
+  $('#mainScreen').classList.remove('active');
+  $('#authScreen').classList.add('active');
+  $('#authMsg').textContent = '';
+  setAuthMode('login');
+}
+
+/* ---------------------------------------------------------------- header */
+function renderHeader() {
+  if (!current) return;
+  $('#whoName').textContent = current.username;
+
+  const av = $('#avatarBtn');
+  const prof = $('#profileAvatar');
+
+  [av, prof].forEach(node => {
+    node.innerHTML = '';
+    if (current.avatar) {
+      const img = document.createElement('img');
+      img.src = current.avatar;
+      img.alt = '';
+      node.appendChild(img);
+    } else {
+      const span = document.createElement('span');
+      span.textContent = (current.username || '?').charAt(0).toUpperCase();
+      node.appendChild(span);
+    }
+  });
+}
+
+function updateNetStatus() {
+  const pill = $('#netPill');
+  const online = navigator.onLine;
+  pill.textContent = online ? 'Online' : 'Offline';
+  pill.classList.toggle('off', !online);
+  if (!rec) {
+    $('#recHint').textContent = online
+      ? 'Tap to record a task'
+      : 'Offline · recording still works';
+  }
+}
+window.addEventListener('online', updateNetStatus);
+window.addEventListener('offline', updateNetStatus);
+
+/* ---------------------------------------------------------------- notes render */
+function sortedNotes() {
+  const list = notes.filter(n => {
+    if (filterMode === 'upcoming') return !n.done;
+    if (filterMode === 'done') return n.done;
+    return true;
+  });
+  return list.sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    const ad = a.dueAt || Infinity, bd = b.dueAt || Infinity;
+    if (ad !== bd) return ad - bd;
+    return b.createdAt - a.createdAt;
+  });
+}
+
+function renderNotes() {
+  const list = $('#noteList');
+  list.innerHTML = '';
+
+  const items = sortedNotes();
+
+  if (!items.length) {
+    const empty = document.createElement('li');
+    empty.className = 'empty glass';
+    empty.innerHTML = filterMode === 'done'
+      ? '<strong>Nothing finished yet</strong>Completed notes will land here.'
+      : '<strong>No notes yet</strong>Tap the mic and say what needs doing.<br>It will come back to you at the right time.';
+    list.appendChild(empty);
+    return;
+  }
+
+  items.forEach(note => list.appendChild(buildNoteCard(note)));
+}
+
+function buildNoteCard(note) {
+  const li = document.createElement('li');
+  li.className = 'note glass' + (note.done ? ' is-done' : '');
+  li.dataset.id = note.id;
+
+  /* play / pause */
+  const playBtn = document.createElement('button');
+  playBtn.className = 'icon-btn play';
+  playBtn.setAttribute('aria-label', playingId === note.id ? 'Pause' : 'Play');
+  playBtn.innerHTML = playingId === note.id ? ICON.pause : ICON.play;
+  playBtn.addEventListener('click', () => togglePlay(note));
+
+  /* body */
+  const body = document.createElement('div');
+  body.className = 'note-body';
+
+  const text = document.createElement('div');
+  text.className = 'note-text';
+  text.textContent = note.text && note.text.trim() ? note.text.trim() : 'Voice note';
+  body.appendChild(text);
+
+  const meta = document.createElement('div');
+  meta.className = 'note-meta' + (note.dueAt && !note.done ? ' due' : '');
+  meta.textContent = note.done
+    ? 'Completed · ' + fmtDue(note.createdAt)
+    : fmtDue(note.dueAt);
+  body.appendChild(meta);
+
+  /* done toggle */
+  const doneBtn = document.createElement('button');
+  doneBtn.className = 'icon-btn tiny';
+  doneBtn.setAttribute('aria-label', note.done ? 'Mark as not done' : 'Mark as done');
+  doneBtn.innerHTML = ICON.check;
+  doneBtn.style.background = note.done ? 'rgba(203,72,183,.28)' : 'rgba(203,72,183,.10)';
+  doneBtn.addEventListener('click', () => toggleDone(note));
+
+  /* delete */
+  const delBtn = document.createElement('button');
+  delBtn.className = 'icon-btn tiny';
+  delBtn.setAttribute('aria-label', 'Delete note');
+  delBtn.innerHTML = ICON.x;
+  delBtn.addEventListener('click', () => deleteNote(note));
+
+  li.append(playBtn, body, doneBtn, delBtn);
+  return li;
+}
+
+/* ---------------------------------------------------------------- note actions */
+async function toggleDone(note) {
+  note.done = !note.done;
+  note.notified = note.done ? true : false;
+  if (!note.done && note.dueAt && note.dueAt <= now()) note.dueAt = now() + 60000;
+  await dbPut(note);
+  notes = notes.map(n => n.id === note.id ? note : n);
+  renderNotes();
+  toast(note.done ? 'Marked done' : 'Reopened');
+}
+
+async function deleteNote(note) {
+  if (playingId === note.id) stopPlayback();
+  await dbDel(note.id);
+  const backup = note;
+  notes = notes.filter(n => n.id !== note.id);
+  renderNotes();
+  toast('Note deleted', 'Undo', async () => {
+    await dbPut(backup);
+    notes.push(backup);
+    renderNotes();
+  }, 5000);
+}
+
+/* ---------------------------------------------------------------- playback */
+function stopPlayback() {
+  if (playingAudio) {
+    try { playingAudio.pause(); } catch {}
+    playingAudio.onended = null;
+    playingAudio = null;
+  }
+  if (playingURL) {
+    URL.revokeObjectURL(playingURL);
+    playingURL = null;
+  }
+  playingId = null;
+}
+
+function togglePlay(note) {
+  if (playingId === note.id) { stopPlayback(); renderNotes(); return; }
+
+  stopPlayback();
+  playingURL = URL.createObjectURL(note.blob);
+  playingAudio = new Audio(playingURL);
+  playingAudio.onended = () => { stopPlayback(); renderNotes(); };
+  playingAudio.onerror = () => { stopPlayback(); renderNotes(); toast('Could not play this note'); };
+  playingId = note.id;
+
+  playingAudio.play().catch(() => {
+    stopPlayback();
+    renderNotes();
+    toast('Tap again to allow playback');
+  });
+  renderNotes();
+}
+
+/* ---------------------------------------------------------------- recording */
+function isRecording() { return !!(rec && rec.mr); }
+
+async function startRecording() {
+  if (isRecording()) return;
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    toast('Recording is not supported in this browser');
+    return;
+  }
+
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+  } catch {
+    toast('Microphone permission is required');
+    return;
+  }
+
+  const preferred = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  const mimeType = preferred.find(t => {
+    try { return MediaRecorder.isTypeSupported(t); } catch { return false; }
+  }) || '';
+
+  let recorder;
+  try {
+    recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+  } catch {
+    stream.getTracks().forEach(t => t.stop());
+    toast('Could not start the recorder');
+    return;
+  }
+
+  rec = {
+    mr: recorder,
+    stream,
+    chunks: [],
+    startedAt: now(),
+    interval: null,
+    sr: null,
+    wantSR: false,
+    transcript: '',
+    stopping: false,
+  };
+
+  recorder.ondataavailable = e => {
+    if (e.data && e.data.size) rec.chunks.push(e.data);
+  };
+
+  recorder.onstop = () => {
+    clearInterval(rec.interval);
+    rec.stream.getTracks().forEach(t => t.stop());
+
+    const blob = new Blob(rec.chunks, { type: recorder.mimeType || 'audio/webm' });
+    const text = rec.transcript.trim();
+    const tooSmall = blob.size < 900;
+
+    rec = null;
+    resetRecorderUI();
+
+    if (tooSmall) { toast('Nothing was recorded'); return; }
+
+    pending = {
+      blob,
+      mime: blob.type,
+      text,
+      createdAt: now(),
+      previewURL: null,
+      duration: 0,
+    };
+    openNoteSheet();
+  };
+
+  /* live speech-to-text — only while online */
+  startLiveTranscription();
+
+  recorder.start(500);
+  setRecordingUI(true);
+
+  rec.interval = setInterval(() => {
+    if (!rec) return;
+    const elapsed = now() - rec.startedAt;
+    $('#recTimer').innerHTML = fmtClock(elapsed / 1000) + '<span> / 3:00</span>';
+    if (elapsed >= APP.MAX_MS) stopRecording();
+  }, 200);
+}
+
+function startLiveTranscription() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR || !navigator.onLine || !rec) return;
+
+  try {
+    const sr = new SR();
+    sr.continuous = true;
+    sr.interimResults = true;
+    sr.lang = navigator.language || 'en-US';
+
+    sr.onresult = event => {
+      if (!rec) return;
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const result = event.results[i];
+        if (result.isFinal) rec.transcript += result[0].transcript.trim() + ' ';
+        else interim += result[0].transcript;
+      }
+      const live = $('#recLive');
+      live.textContent = (rec.transcript + interim).trim().slice(-160);
+    };
+    sr.onerror = () => { /* silent — transcription is a bonus */ };
+    sr.onend = () => {
+      if (rec && rec.wantSR) { try { sr.start(); } catch {} }
+    };
+
+    rec.sr = sr;
+    rec.wantSR = true;
+    sr.start();
+  } catch { /* ignore */ }
+}
+
+function stopRecording(silent) {
+  if (!rec || !rec.mr) return;
+  rec.wantSR = false;
+  rec.stopping = true;
+  try { rec.sr && rec.sr.abort(); } catch {}
+  try { rec.mr.stop(); } catch {}
+  if (silent) { /* onstop will clean up */ }
+}
+
+function setRecordingUI(on) {
+  $('#recorder').classList.toggle('recording', on);
+  const btn = $('#recBtn');
+  btn.innerHTML = on ? ICON.stop : ICON.mic;
+  btn.setAttribute('aria-label', on ? 'Stop recording' : 'Record');
+  $('#recHint').textContent = on ? 'Recording… tap to stop' : 'Tap to record a task';
+  $('#recLive').textContent = '';
+  if (on) $('#recTimer').innerHTML = '0:00<span> / 3:00</span>';
+}
+
+function resetRecorderUI() {
+  $('#recorder').classList.remove('recording');
+  const btn = $('#recBtn');
+  btn.innerHTML = ICON.mic;
+  btn.setAttribute('aria-label', 'Record');
+  $('#recTimer').innerHTML = '0:00<span> / 3:00</span>';
+  $('#recLive').textContent = '';
+  updateNetStatus();
+}
+
+$('#recBtn').addEventListener('click', () => {
+  if (isRecording()) stopRecording();
+  else startRecording();
+});
+
+/* ---------------------------------------------------------------- note sheet */
+function openNoteSheet() {
+  if (!pending) return;
+
+  const audio = $('#previewAudio');
+  pending.previewURL = URL.createObjectURL(pending.blob);
+  audio.src = pending.previewURL;
+  audio.currentTime = 0;
+
+  $('#previewFill').style.width = '0%';
+  $('#previewDur').textContent = '0:00';
+  $('#previewPlay').innerHTML = ICON.play;
+
+  audio.onloadedmetadata = () => {
+    pending.duration = isFinite(audio.duration) ? audio.duration : 0;
+    $('#previewDur').textContent = fmtClock(pending.duration);
+  };
+  audio.onplay  = () => { $('#previewPlay').innerHTML = ICON.pause; };
+  audio.onpause = () => { $('#previewPlay').innerHTML = ICON.play; };
+  audio.onended = () => { $('#previewPlay').innerHTML = ICON.play; audio.currentTime = 0; };
+  audio.ontimeupdate = () => {
+    const d = audio.duration || pending.duration || 1;
+    $('#previewFill').style.width = Math.min(100, (audio.currentTime / d) * 100) + '%';
+  };
+
+  $('#noteText').value = pending.text || '';
+  $('#noteDue').value = toLocalInput(now() + 60 * 60 * 1000);
+  $$('#dueChips button').forEach(b => b.classList.remove('on'));
+
+  $('#noteOverlay').hidden = false;
+  setTimeout(() => $('#noteText').focus({ preventScroll: true }), 120);
+}
+
+function closeNoteSheet(discard) {
+  const audio = $('#previewAudio');
+  audio.pause();
+  audio.removeAttribute('src');
+  audio.load();
+
+  if (pending && pending.previewURL) URL.revokeObjectURL(pending.previewURL);
+  if (discard !== false) pending = null;
+
+  $('#noteOverlay').hidden = true;
+}
+
+$('#previewPlay').addEventListener('click', () => {
+  const audio = $('#previewAudio');
+  if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+});
+
+$('#dueChips').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  $$('#dueChips button').forEach(b => b.classList.toggle('on', b === btn));
+
+  let target = null;
+  if (btn.dataset.mins) {
+    target = now() + Number(btn.dataset.mins) * 60000;
+  } else if (btn.dataset.when === 'tonight') {
+    const d = new Date(); d.setHours(20, 0, 0, 0);
+    if (d.getTime() <= now()) d.setDate(d.getDate() + 1);
+    target = d.getTime();
+  } else if (btn.dataset.when === 'tomorrow') {
+    const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0);
+    target = d.getTime();
+  }
+  if (target) $('#noteDue').value = toLocalInput(target);
+});
+
+$('#noteDue').addEventListener('input', () => {
+  $$('#dueChips button').forEach(b => b.classList.remove('on'));
+});
+
+$('#closeNote').addEventListener('click', () => closeNoteSheet(true));
+$('#discardBtn').addEventListener('click', () => closeNoteSheet(true));
+
+$('#saveBtn').addEventListener('click', async () => {
+  if (!pending || !current) return;
+
+  const text = $('#noteText').value.trim();
+  const dueRaw = $('#noteDue').value;
+  const dueAt = dueRaw ? new Date(dueRaw).getTime() : null;
+
+  const note = {
+    id: uid(),
+    owner: current.id,
+    text,
+    dueAt: (dueAt && isFinite(dueAt)) ? dueAt : null,
+    createdAt: now(),
+    done: false,
+    notified: false,
+    mime: pending.mime,
+    blob: pending.blob,
+  };
+
+  try {
+    await dbPut(note);
+  } catch (err) {
+    console.error(err);
+    toast('Could not save the note');
+    return;
+  }
+
+  notes.push(note);
+  closeNoteSheet(true);
+  renderNotes();
+
+  if (note.dueAt) {
+    await ensureNotificationPermission();
+    toast('Reminder set · ' + fmtDue(note.dueAt));
+  } else {
+    toast('Note saved');
+  }
+
+  checkDueNotes();
+});
+
+/* ---------------------------------------------------------------- notification permission */
+async function ensureNotificationPermission() {
+  if (!('Notification' in window)) return false;
+  if (Notification.permission === 'granted') return true;
+  if (Notification.permission === 'denied') return false;
+  try {
+    const result = await Notification.requestPermission();
+    return result === 'granted';
+  } catch { return false; }
+}
+
+/* ---------------------------------------------------------------- reminders */
+function startReminderLoop() {
+  stopReminderLoop();
+  checkDueNotes();
+  reminderTimer = setInterval(checkDueNotes, 15000);
+}
+function stopReminderLoop() {
+  if (reminderTimer) { clearInterval(reminderTimer); reminderTimer = null; }
+}
+
+async function checkDueNotes() {
+  if (!current) return;
+  const t = now();
+  for (const note of notes) {
+    if (note.done || note.notified || !note.dueAt) continue;
+    if (note.dueAt <= t) {
+      note.notified = true;
+      try { await dbPut(note); } catch {}
+      showReminder(note);
+      break; // one at a time
+    }
+  }
+}
+
+function showReminder(note) {
+  activeReminder = note;
+  $('#reminderText').textContent = note.text && note.text.trim() ? note.text.trim() : 'Voice note';
+  $('#reminderTime').textContent = fmtDue(note.dueAt);
+  $('#reminderOverlay').hidden = false;
+
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      const n = new Notification('Murmur · reminder', {
+        body: note.text && note.text.trim() ? note.text.trim() : 'Tap to listen',
+        tag: note.id,
+      });
+      n.onclick = () => { window.focus(); n.close(); };
+    } catch {}
+  }
+}
+
+$('#reminderPlay').addEventListener('click', () => {
+  if (!activeReminder) return;
+  togglePlay(activeReminder);
+  $('#reminderPlay').textContent = playingId === activeReminder.id ? 'Pause' : 'Play';
+});
+
+$('#reminderDone').addEventListener('click', async () => {
+  const note = activeReminder;
+  $('#reminderOverlay').hidden = true;
+  if (note) {
+    note.done = true;
+    note.notified = true;
+    try { await dbPut(note); } catch {}
+    renderNotes();
+  }
+  activeReminder = null;
+});
+
+$('#reminderSnooze').addEventListener('click', async () => {
+  const note = activeReminder;
+  $('#reminderOverlay').hidden = true;
+  if (note) {
+    note.dueAt = now() + 10 * 60000;
+    note.notified = false;
+    try { await dbPut(note); } catch {}
+    renderNotes();
+    toast('Snoozed · ' + fmtDue(note.dueAt));
+  }
+  activeReminder = null;
+});
+
+/* ---------------------------------------------------------------- filters */
+$$('.chip[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterMode = btn.dataset.filter;
+    $$('.chip[data-filter]').forEach(b => b.classList.toggle('active', b === btn));
+    renderNotes();
+  });
+});
+
+/* ---------------------------------------------------------------- profile */
+function openProfile() {
+  if (!current) return;
+  $('#profUsername').value = current.username;
+  $('#profCurrent').value = '';
+  $('#profNew').value = '';
+  $('#profNew2').value = '';
+  $('#profMsg').textContent = '';
+  resetLogoutButton();
+  renderHeader();
+  $('#profileOverlay').hidden = false;
+}
+
+function closeProfile() {
+  $('#profileOverlay').hidden = true;
+  resetLogoutButton();
+}
+
+$('#avatarBtn').addEventListener('click', openProfile);
+$('#closeProfile').addEventListener('click', closeProfile);
+
+/* avatar upload — resized + compressed, stored as data URL */
+$('#avatarInput').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file || !current) return;
+  if (!file.type.startsWith('image/')) { toast('Choose an image file'); return; }
+
+  try {
+    const dataUrl = await shrinkImage(file, 320, 0.86);
+    Auth.setAvatar(current.id, dataUrl);
+    current = USERS[current.id];
+    renderHeader();
+    toast('Profile picture updated');
+  } catch {
+    toast('Could not process that image');
+  }
+});
+
+function shrinkImage(file, size, quality) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = size; canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+$('#saveUsername').addEventListener('click', async () => {
+  if (!current) return;
+  const msg = $('#profMsg');
+  msg.textContent = '';
+  try {
+    const updated = await Auth.changeUsername(current.id, $('#profUsername').value);
+    current = updated;
+    renderHeader();
+    msg.textContent = 'Username updated';
+    toast('Username updated');
+  } catch (err) {
+    msg.textContent = err.message || 'Could not update username';
+  }
+});
+
+$('#savePassword').addEventListener('click', async () => {
+  if (!current) return;
+  const msg = $('#profMsg');
+  msg.textContent = '';
+  const btn = $('#savePassword');
+  btn.disabled = true;
+  try {
+    await Auth.changePassword(
+      current.id,
+      $('#profCurrent').value,
+      $('#profNew').value,
+      $('#profNew2').value
+    );
+    $('#profCurrent').value = '';
+    $('#profNew').value = '';
+    $('#profNew2').value = '';
+    msg.textContent = 'Password updated';
+    toast('Password updated');
+  } catch (err) {
+    msg.textContent = err.message || 'Could not update password';
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* two-step logout — deliberate, no accidents */
+let logoutArmed = false;
+let logoutTimer = null;
+
+function resetLogoutButton() {
+  logoutArmed = false;
+  if (logoutTimer) { clearTimeout(logoutTimer); logoutTimer = null; }
+  const btn = $('#logoutBtn');
+  btn.textContent = 'Log out';
+  btn.classList.remove('confirm');
+}
+
+$('#logoutBtn').addEventListener('click', () => {
+  const btn = $('#logoutBtn');
+  if (!logoutArmed) {
+    logoutArmed = true;
+    btn.textContent = 'Tap again to log out';
+    btn.classList.add('confirm');
+    logoutTimer = setTimeout(resetLogoutButton, 4000);
+    return;
+  }
+  resetLogoutButton();
+  exitApp();
+});
+
+/* ---------------------------------------------------------------- overlays */
+function closeAllOverlays() {
+  closeNoteSheet(true);
+  $('#profileOverlay').hidden = true;
+  $('#reminderOverlay').hidden = true;
+}
+
+/* click the dimmed backdrop to dismiss (note sheet asks nothing, profile is safe) */
+$('#profileOverlay').addEventListener('click', e => {
+  if (e.target === $('#profileOverlay')) closeProfile();
+});
+$('#noteOverlay').addEventListener('click', e => {
+  if (e.target === $('#noteOverlay')) closeNoteSheet(true);
+});
+
+/* ---------------------------------------------------------------- lifecycle */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && current) {
+    checkDueNotes();
+    updateNetStatus();
+  }
+});
+window.addEventListener('focus', () => { if (current) checkDueNotes(); });
+window.addEventListener('beforeunload', () => {
+  if (isRecording()) { try { rec.mr.stop(); } catch {} }
+});
+
+/* ---------------------------------------------------------------- boot */
+(async function boot() {
+  if (!SUBTLE_OK) {
+    console.warn('SubtleCrypto unavailable — serve over https or localhost.');
+  }
+  try {
+    await openDB();
+  } catch (err) {
+    console.error(err);
+    toast('Storage unavailable in this browser');
+  }
+
+  const session = Session.get();
+  if (session && USERS[session.userId]) {
+    current = USERS[session.userId];
+    await enterApp();
+  } else {
+    setAuthMode('login');
+  }
+})();
+</script>
+</body>
+</html>
