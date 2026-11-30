@@ -69,7 +69,6 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 
-/* ambient yellow + lavender glow */
 body::before{
   content:"";
   position:fixed;
@@ -123,17 +122,41 @@ h1,h2,h3,p{margin:0;}
   margin:22px 4px 10px;
 }
 
-/* ---------- screens ---------- */
+/* ============================================================
+   SCREEN SYSTEM
+   ----------------------------------------------------------------------------
+   Fix: `#authScreen` used to set `display: grid` at ID specificity, which
+   beat `.screen { display: none }` and forced the auth screen to stay
+   visible. Display is now applied ONLY via the `.active` state, and every
+   screen gets a proper enter/exit transition.
+   ============================================================ */
 .screen{display:none;}
 .screen.active{display:block;}
 
+/* Auth needs grid for centering — but only when active. */
+#authScreen.active{display:grid;}
+
+/* transitions */
+@keyframes screenExit{
+  to{opacity:0;transform:translateY(-8px) scale(.97);}
+}
+@keyframes screenEnter{
+  from{opacity:0;transform:translateY(16px) scale(.98);}
+  to  {opacity:1;transform:translateY(0)   scale(1);}
+}
+.screen.leaving{
+  animation:screenExit .28s cubic-bezier(.55,0,.55,.2) forwards;
+  pointer-events:none;
+}
+.screen.entering{
+  animation:screenEnter .48s cubic-bezier(.22,1,.36,1) both;
+}
+
 #authScreen{
   min-height:100dvh;
-  display:grid;
   place-items:center;
   padding:22px;
 }
-#authScreen.active{display:grid;}
 
 /* ---------- auth card ---------- */
 .auth-card{
@@ -155,7 +178,6 @@ h1,h2,h3,p{margin:0;}
   transform:translateY(-8px);
 }
 
-/* segmented control */
 .seg{
   display:flex;
   gap:6px;
@@ -186,7 +208,6 @@ h1,h2,h3,p{margin:0;}
   box-shadow:0 10px 26px rgba(238,232,44,.35);
 }
 
-/* fields */
 .field{
   display:block;
   width:100%;
@@ -209,7 +230,6 @@ h1,h2,h3,p{margin:0;}
 
 textarea.field{resize:none;line-height:1.5;min-height:88px;}
 
-/* buttons */
 .btn{
   display:inline-flex;
   align-items:center;
@@ -240,7 +260,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 .btn.ghost:active{background:var(--yellow-25);}
 .btn.small{width:auto;padding:12px 20px;font-size:13.5px;}
 
-/* loading spinner — sits inside .btn */
 .spinner{
   width:14px;height:14px;
   flex:0 0 auto;
@@ -267,9 +286,7 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 
 /* ---------- app shell ---------- */
 #mainScreen{padding:18px 16px 130px;max-width:720px;margin:0 auto;}
-#mainScreen.active{display:block;}
 
-/* ---------- topbar ---------- */
 .topbar{
   display:flex;
   align-items:center;
@@ -294,7 +311,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   place-items:center;
   cursor:pointer;
   transition:transform .18s ease,box-shadow .28s ease;
-  box-shadow:0 0 0 0 var(--yellow-15);
 }
 .avatar:active{transform:scale(.94);}
 .avatar img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -355,7 +371,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   color:var(--blue);
 }
 
-/* ---------- recorder ---------- */
 .recorder{
   display:flex;
   flex-direction:column;
@@ -434,7 +449,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 }
 .recording .rec-live{max-height:96px;opacity:1;}
 
-/* ---------- filters ---------- */
 .filters{
   display:flex;
   gap:8px;
@@ -456,7 +470,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 .chip:active{transform:scale(.96);}
 .chip.active{background:var(--yellow);color:var(--blue);font-weight:600;}
 
-/* ---------- note list ---------- */
 .notes{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px;}
 
 .note{
@@ -526,7 +539,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 }
 .empty strong{display:block;font-size:16px;font-weight:600;color:var(--lavender-70);margin-bottom:6px;}
 
-/* ---------- overlays / sheets ---------- */
 .overlay{
   position:fixed;
   inset:0;
@@ -555,7 +567,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 }
 .sheet-title{font-size:19px;font-weight:600;color:var(--yellow);letter-spacing:-.01em;}
 
-/* preview player */
 .preview{
   display:flex;align-items:center;gap:14px;
   padding:14px;
@@ -580,7 +591,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   font-variant-numeric:tabular-nums;min-width:36px;text-align:right;
 }
 
-/* due chips */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;}
 .chips button{
   padding:10px 16px;
@@ -597,7 +607,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 .chips button:active{transform:scale(.95);}
 .chips button.on{background:var(--yellow);color:var(--blue);font-weight:600;}
 
-/* reminder card */
 .reminder-card{
   width:min(420px,100%);
   padding:30px 24px 22px;
@@ -623,7 +632,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 }
 .reminder-time{font-size:12.5px;color:var(--lavender-40);margin-bottom:22px;font-weight:400;}
 
-/* toast */
 #toastHost{
   position:fixed;
   left:50%;bottom:26px;
@@ -703,7 +711,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
   <!-- ================= SCREEN 2 — MAIN ================= -->
   <section id="mainScreen" class="screen">
 
-    <!-- topbar: profile pic · username · settings · logout -->
     <header class="topbar glass">
       <button id="avatarBtn" class="avatar" aria-label="Change profile picture" title="Change profile picture">
         <span>·</span>
@@ -721,7 +728,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
       <button id="logoutBtn" class="logout-btn" type="button" aria-label="Log out">Log out</button>
     </header>
 
-    <!-- hidden file input for avatar upload -->
     <input type="file" id="avatarInput" accept="image/*" hidden />
 
     <section class="recorder glass" id="recorder">
@@ -833,6 +839,18 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
 /* ============================================================================
    MURMUR
    ----------------------------------------------------------------------------
+   CHANGES IN THIS REVISION
+     1. FIXED: `#authScreen { display: grid }` at ID specificity was overriding
+        `.screen { display: none }`, so both screens rendered at once. Display
+        is now applied only via `.active` (see `#authScreen.active`).
+     2. Added screen transitions: the outgoing screen fades + slides up and
+        hides, then the incoming screen fades + slides in. This runs on:
+          · sign-in   → auth  → main
+          · sign-up   → auth  → main
+          · logout    → main  → auth
+          · auto-login (session restore on boot) → auth → main
+     3. `showAuthScreen` (error paths) resets state cleanly without animating.
+
    AMPLIFY SWAP POINTS:
      Auth.register / login / changePassword / changeUsername
         -> Amplify.Auth.signUp / signIn / updatePassword / updateUserAttributes
@@ -842,11 +860,6 @@ textarea.field{resize:none;line-height:1.5;min-height:88px;}
         -> Amplify.DataStore.save / delete / query  (offline-first, syncs later)
      Avatar dataURL
         -> Amplify.Storage.uploadData (key: avatars/{userId}.jpg)
-
-   SCREEN FLOW
-     Screen 1 (auth)  : sign in / create account
-     Screen 2 (main)  : profile pic (tap to change) · username · settings · logout
-                        + recorder + note list
    ========================================================================== */
 
 const APP = {
@@ -860,6 +873,7 @@ const APP = {
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const now = () => Date.now();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 const uid = () => (crypto.randomUUID ? crypto.randomUUID()
   : 'id-' + Math.random().toString(36).slice(2) + now().toString(36));
 
@@ -1142,6 +1156,38 @@ function toast(message, actionLabel, actionFn, ms = 3200) {
   return dismiss;
 }
 
+/* ============================================================
+   SCREEN TRANSITION
+   fromEl fades/slides out (.28s), then hides, then toEl fades/
+   slides in (.48s). Caller awaits until display state is set.
+   ============================================================ */
+async function switchScreen(fromEl, toEl) {
+  if (!toEl) return;
+  if (fromEl === toEl) return;
+
+  /* nothing visible to animate out — just show the target */
+  if (!fromEl || !fromEl.classList.contains('active')) {
+    if (!toEl.classList.contains('active')) {
+      toEl.classList.add('active');
+      void toEl.offsetHeight;               // force reflow so animation runs
+      toEl.classList.add('entering');
+      setTimeout(() => toEl.classList.remove('entering'), 520);
+    }
+    return;
+  }
+
+  /* animate the outgoing screen */
+  fromEl.classList.add('leaving');
+  await sleep(300);
+  fromEl.classList.remove('active', 'leaving');
+
+  /* animate the incoming screen */
+  toEl.classList.add('active');
+  void toEl.offsetHeight;
+  toEl.classList.add('entering');
+  setTimeout(() => toEl.classList.remove('entering'), 520);
+}
+
 /* ---------------------------------------------------------------- auth UI */
 let authMode = 'login';
 
@@ -1190,6 +1236,7 @@ $('#authForm').addEventListener('submit', async e => {
   setAuthMsg('');
   setAuthBusy(true, registering ? 'Creating account…' : 'Signing in…');
 
+  /* ---- 1. credentials ---- */
   let account;
   try {
     account = registering
@@ -1201,6 +1248,7 @@ $('#authForm').addEventListener('submit', async e => {
     return;
   }
 
+  /* ---- 2. prove storage works BEFORE we switch screens ---- */
   let loadedNotes;
   try {
     if (!DB) await openDB();
@@ -1215,6 +1263,7 @@ $('#authForm').addEventListener('submit', async e => {
     return;
   }
 
+  /* ---- 3. commit ---- */
   current = account;
   Session.start(account.id);
 
@@ -1224,6 +1273,7 @@ $('#authForm').addEventListener('submit', async e => {
   setAuthBusy(false);
   setAuthMsg('');
 
+  /* ---- 4. transition to screen 2 ---- */
   try {
     await enterApp(loadedNotes);
   } catch (err) {
@@ -1235,41 +1285,50 @@ $('#authForm').addEventListener('submit', async e => {
   }
 });
 
+/* hard reset to the auth screen, no animation — used only for error paths */
 function showAuthScreen() {
-  $('#mainScreen').classList.remove('active');
-  $('#authScreen').classList.add('active');
+  const auth = $('#authScreen');
+  const main = $('#mainScreen');
+  [auth, main].forEach(el => el.classList.remove('leaving', 'entering'));
+  main.classList.remove('active');
+  auth.classList.add('active');
 }
 
 /* ---------------------------------------------------------------- enter / exit */
 async function enterApp(loadedNotes) {
   notes = Array.isArray(loadedNotes) ? loadedNotes : await dbAllByOwner(current.id);
 
-  $('#authScreen').classList.remove('active');
-  $('#mainScreen').classList.add('active');
-
+  /* render while screen 2 is still hidden so there is no flash of empty UI */
   renderHeader();
   renderNotes();
   updateNetStatus();
+
+  /* animated hand-off: screen 1 → screen 2 */
+  await switchScreen($('#authScreen'), $('#mainScreen'));
+
   startReminderLoop();
 }
 
-function exitApp() {
+async function exitApp() {
   stopRecording();
   stopPlayback();
   closeAllOverlays();
+  stopReminderLoop();
   Session.end();
+
+  const transition = switchScreen($('#mainScreen'), $('#authScreen'));
+
+  /* reset auth-side state immediately so nothing reads stale data */
   current = null;
   notes = [];
   pending = null;
   activeReminder = null;
-  stopReminderLoop();
-
-  $('#mainScreen').classList.remove('active');
-  $('#authScreen').classList.add('active');
   setAuthMode('login');
   setAuthBusy(false);
   setAuthMsg('');
   resetLogout();
+
+  await transition;
 }
 
 /* ---------------------------------------------------------------- header (screen 2) */
@@ -1775,7 +1834,7 @@ $$('.chip[data-filter]').forEach(btn => {
   });
 });
 
-/* ---------------------------------------------------------------- avatar (screen 2, direct upload) */
+/* ---------------------------------------------------------------- avatar (screen 2) */
 $('#avatarBtn').addEventListener('click', () => {
   if (!current) return;
   $('#avatarInput').click();
@@ -1886,7 +1945,7 @@ $('#savePassword').addEventListener('click', async () => {
   }
 });
 
-/* ---------------------------------------------------------------- logout (two-step, screen 2) */
+/* ---------------------------------------------------------------- logout (two-step) */
 let logoutArmed = false;
 let logoutTimer = null;
 
@@ -1900,6 +1959,7 @@ function resetLogout() {
 }
 
 $('#logoutBtn').addEventListener('click', () => {
+  if (!current) return;
   const btn = $('#logoutBtn');
   if (!logoutArmed) {
     logoutArmed = true;
@@ -1909,7 +1969,7 @@ $('#logoutBtn').addEventListener('click', () => {
     return;
   }
   resetLogout();
-  exitApp();
+  exitApp();     // ← animated hand-off back to screen 1
 });
 
 /* ---------------------------------------------------------------- overlays */
@@ -1962,7 +2022,7 @@ window.addEventListener('beforeunload', () => {
     current = USERS[session.userId];
     try {
       const loaded = await dbAllByOwner(current.id);
-      await enterApp(loaded);
+      await enterApp(loaded);      // ← animated restore into screen 2
       return;
     } catch (err) {
       console.error('Session restore failed:', err);
